@@ -19,10 +19,35 @@ export class AppComponent {
   currentStep = signal<number>(1);
   totalSteps = 5;
 
+  // ✅ Step Completion Status
+  stepCompleted = signal<{ [step: number]: boolean }>({
+    1: false, // Workflow Info
+    2: false, // Form Builder
+    3: false, // Workflow Designer
+    4: false, // Permissions
+    5: false, // Publish
+  });
+
   // 📝 بيانات الـ Workflow
   workflowTitle = signal<string>('');
   workflowDescription = signal<string>('');
   workflowCategory = signal<string>('');
+
+  // Auto-validate step 1 when workflow info is updated
+  updateWorkflowTitle(title: string) {
+    this.workflowTitle.set(title);
+    this.autoCompleteStep(1);
+  }
+
+  updateWorkflowDescription(description: string) {
+    this.workflowDescription.set(description);
+    this.autoCompleteStep(1);
+  }
+
+  updateWorkflowCategory(category: string) {
+    this.workflowCategory.set(category);
+    this.autoCompleteStep(1);
+  }
 
   schemeCode = 'NewDesign_' + Date.now();
   processId = '';
@@ -111,20 +136,6 @@ export class AppComponent {
   // 🎨 متغيرات Form Builder
   formBuilderFields = signal<any[]>([]);
   formBuilderModel = signal<any>({});
-  availableFieldTypes = [
-    { type: 'input', label: 'A Text', icon: '📝' },
-    { type: 'textarea', label: 'Text Area', icon: '📄' },
-    { type: 'email', label: 'Email', icon: '📧' },
-    { type: 'number', label: 'Number', icon: '🔢' },
-    { type: 'phone', label: 'Phone', icon: '📞' },
-    { type: 'date', label: 'Date', icon: '📅' },
-    { type: 'datetime', label: 'DateTime', icon: '⏰' },
-    { type: 'select', label: 'Dropdown', icon: '📋' },
-    { type: 'multiselect', label: 'Multi Choice', icon: '☑️' },
-    { type: 'radio', label: 'Yes/No', icon: '✅' },
-    { type: 'file', label: 'Attach File', icon: '📎' },
-    { type: 'paragraph', label: 'Paragraph', icon: '📖' },
-  ];
 
   // 🎨 Custom Workflow Designer Data
   workflowSteps = signal<any[]>([
@@ -145,7 +156,6 @@ export class AppComponent {
       conditionType: null,
       conditionValue: null,
       nextSteps: [],
-      // 🔀 Updated condition structure
       conditionPaths: {
         yes: [],
         no: [],
@@ -154,205 +164,174 @@ export class AppComponent {
     },
   ]);
 
-  // 🎨 Custom Workflow Designer Methods
-  addWorkflowStep() {
-    this.showStepTypeSelector.set(true);
-  }
-
-  createStepWithType(stepType: string) {
-    const newStepId = 'step' + Date.now();
-    const stepConfig: any = {
-      id: newStepId,
-      type: stepType,
-      title: this.getStepTypeTitle(stepType),
-      question: this.getStepTypeQuestion(stepType),
-      answer: this.getStepTypeAnswer(stepType),
-      icon: this.getStepTypeIcon(stepType),
-      color: this.getStepTypeColor(stepType),
-      canDelete: stepType !== 'end',
-      canEdit: true,
-      position: { x: 0, y: 0 },
-      selectedUsers: [],
-      selectedAdmins: [],
-      assignedForms: [],
-      conditionType: stepType === 'condition' ? 'yes_no' : null,
-      conditionValue: stepType === 'condition' ? '' : null,
-      nextSteps: [],
-      // 🔀 Updated condition structure
-      conditionPaths: stepType === 'condition' ? { yes: [], no: [] } : null,
-      isAssignmentCollapsed: false,
-    };
-
-    this.workflowSteps.update((steps) => {
-      steps.push(stepConfig);
-      return steps;
-    });
-
-    // Initialize assignment section visibility
-    this.initializeAssignmentSection(newStepId, stepType);
-
-    this.showStepTypeSelector.set(false);
-  }
-
-  cancelStepCreation() {
-    this.showStepTypeSelector.set(false);
-  }
-
-  // 🔄 New methods for enhanced functionality
-  getStepTypeTitle(stepType: string): string {
-    const titles: { [key: string]: string } = {
-      task: 'Task Step',
-      approval: 'Approval Step',
-      condition: 'Condition Step',
-      end: 'End Step',
-    };
-    return titles[stepType] || 'New Step';
-  }
-
-  getStepTypeQuestion(stepType: string): string {
-    const questions: { [key: string]: string } = {
-      task: 'What task should be performed?',
-      approval: 'Who should approve this?',
-      condition: 'What condition should be checked?',
-      end: 'Workflow completed',
-    };
-    return questions[stepType] || 'What should happen?';
-  }
-
-  getStepTypeAnswer(stepType: string): string {
-    const answers: { [key: string]: string } = {
-      task: 'Perform task',
-      approval: 'Wait for approval',
-      condition: 'Check condition',
-      end: 'End workflow',
-    };
-    return answers[stepType] || 'Default action';
-  }
-
-  getStepTypeIcon(stepType: string): string {
-    const icons: { [key: string]: string } = {
-      task: '💬',
-      approval: '✅',
-      condition: '🔀',
-      end: '🏁',
-    };
-    return icons[stepType] || '📋';
-  }
-
-  getStepTypeColor(stepType: string): string {
-    const colors: { [key: string]: string } = {
-      task: '#10B981',
-      approval: '#F59E0B',
-      condition: '#8B5CF6',
-      end: '#EF4444',
-    };
-    return colors[stepType] || '#6B7280';
-  }
-
-  // 🔄 Check if step allows user/task assignments
-  canStepHaveAssignments(stepType: string): boolean {
-    return !['start', 'end', 'condition'].includes(stepType);
-  }
-
-  // 🔄 Toggle assignment section visibility
-  toggleAssignmentSection(stepId: string) {
-    this.showAssignmentSections.update((sections) => {
-      sections[stepId] = !sections[stepId];
-      return sections;
-    });
-  }
-
-  // 🔄 Initialize assignment section visibility for new steps
-  initializeAssignmentSection(stepId: string, stepType: string) {
-    // Auto-expand assignment sections for task and approval steps
-    if (this.canStepHaveAssignments(stepType)) {
-      this.showAssignmentSections.update((sections) => {
-        sections[stepId] = true; // Expanded by default
-        return sections;
-      });
+  // 🎯 دوال التنقل بين الخطوات
+  nextStep() {
+    if (this.currentStep() < this.totalSteps) {
+      this.currentStep.set(this.currentStep() + 1);
     }
   }
 
-  // 🔄 Check if assignment section is expanded
-  isAssignmentSectionExpanded(stepId: string): boolean {
-    return this.showAssignmentSections()[stepId] || false;
+  prevStep() {
+    if (this.currentStep() > 1) {
+      this.currentStep.set(this.currentStep() - 1);
+    }
   }
 
-  // 🔄 Toggle step edit mode
-  toggleStepEditMode(stepId: string) {
-    this.stepEditMode.update((modes) => {
-      modes[stepId] = !modes[stepId];
-      return modes;
+  goToStep(step: number) {
+    if (step >= 1 && step <= this.totalSteps && this.canAccessStep(step)) {
+      this.currentStep.set(step);
+    }
+  }
+
+  // ✅ Step Validation Methods
+  canAccessStep(step: number): boolean {
+    // Step 1 is always accessible
+    if (step === 1) return true;
+
+    // Check if all previous steps are completed
+    for (let i = 1; i < step; i++) {
+      if (!this.stepCompleted()[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  markStepAsCompleted(step: number) {
+    this.stepCompleted.update((completed) => ({
+      ...completed,
+      [step]: true,
+    }));
+  }
+
+  isStepCompleted(step: number): boolean {
+    return this.stepCompleted()[step] || false;
+  }
+
+  // ✅ Auto-validation methods
+  validateStepCompletion(step: number): boolean {
+    switch (step) {
+      case 1: // Workflow Info
+        return !!(
+          this.workflowTitle() &&
+          this.workflowDescription() &&
+          this.workflowCategory()
+        );
+      case 2: // Form Builder
+        return this.createdForms().length > 0;
+      case 3: // Workflow Designer
+        return this.workflowSteps().length > 0;
+      case 4: // Permissions (placeholder for now)
+        return true; // Will be implemented later
+      case 5: // Publish (placeholder for now)
+        return true; // Will be implemented later
+      default:
+        return false;
+    }
+  }
+
+  // Auto-mark step as completed if validation passes
+  autoCompleteStep(step: number) {
+    if (this.validateStepCompletion(step) && !this.stepCompleted()[step]) {
+      this.markStepAsCompleted(step);
+    }
+  }
+
+  // ✅ حفظ بيانات الخطوة الأولى
+  saveWorkflowInfo() {
+    console.log('✅ تم حفظ معلومات الـ Workflow:', {
+      title: this.workflowTitle(),
+      description: this.workflowDescription(),
+      category: this.workflowCategory(),
     });
+    this.markStepAsCompleted(1);
+    this.nextStep();
   }
 
-  // 🔄 Add step to condition path (now adds to condition object)
-  addStepToConditionPath(stepId: string, path: 'yes' | 'no', stepType: string) {
-    const newStepId = 'step' + Date.now();
-    const stepConfig: any = {
-      id: newStepId,
-      type: stepType,
-      title: this.getStepTypeTitle(stepType),
-      question: this.getStepTypeQuestion(stepType),
-      answer: this.getStepTypeAnswer(stepType),
-      icon: this.getStepTypeIcon(stepType),
-      color: this.getStepTypeColor(stepType),
-      canDelete: stepType !== 'end',
-      canEdit: true,
-      position: { x: 0, y: 0 },
-      selectedUsers: [],
-      selectedAdmins: [],
-      assignedForms: [],
-      conditionType: stepType === 'condition' ? 'yes_no' : null,
-      conditionValue: stepType === 'condition' ? '' : null,
-      nextSteps: [],
-      conditionPaths: stepType === 'condition' ? { yes: [], no: [] } : null,
-      isAssignmentCollapsed: false,
+  // 📝 Form Builder Methods
+  createNewForm() {
+    const newFormKey = `form${this.createdForms().length + 1}`;
+    const newForm = {
+      key: newFormKey,
+      name: `Form ${this.createdForms().length + 1}`,
+      fields: [],
+      model: {},
     };
 
-    // Add to main workflow steps
-    this.workflowSteps.update((steps) => {
-      steps.push(stepConfig);
-      return steps;
-    });
+    this.createdForms.update((forms) => [...forms, newForm]);
+    this.currentFormKey.set(newFormKey);
+    this.formBuilderFields.set([]);
+    this.formBuilderModel.set({});
+    this.autoCompleteStep(2);
+  }
 
-    // Also add to the condition's path array
-    this.workflowSteps.update((steps) => {
-      const conditionStep = steps.find((s) => s.id === stepId);
-      if (conditionStep && conditionStep.conditionPaths) {
-        conditionStep.conditionPaths[path].push(newStepId);
+  switchToForm(formKey: string) {
+    // Save current form data before switching
+    if (this.currentFormKey()) {
+      this.saveCurrentForm();
+    }
+
+    const form = this.createdForms().find((f) => f.key === formKey);
+    if (form) {
+      this.currentFormKey.set(formKey);
+      this.formBuilderFields.set([...form.fields]);
+      this.formBuilderModel.set({ ...form.model });
+    }
+  }
+
+  saveCurrentForm() {
+    if (!this.currentFormKey()) return;
+
+    const currentForm = {
+      key: this.currentFormKey(),
+      name: `Form ${this.currentFormKey()}`,
+      fields: [...this.formBuilderFields()],
+      model: { ...this.formBuilderModel() },
+    };
+
+    this.createdForms.update((forms) => {
+      const existingIndex = forms.findIndex((f) => f.key === currentForm.key);
+      if (existingIndex > -1) {
+        forms[existingIndex] = currentForm;
+      } else {
+        forms.push(currentForm);
       }
-      return steps;
+      return forms;
     });
-
-    // Show success message
-    alert(
-      `✅ تم إضافة خطوة ${this.getStepTypeTitle(stepType)} إلى مسار "${
-        path === 'yes' ? 'نعم' : 'لا'
-      }"`
-    );
   }
 
-  // 🔄 Get condition path steps for display
-  getConditionPathSteps(stepId: string, path: 'yes' | 'no') {
-    const conditionStep = this.workflowSteps().find((s) => s.id === stepId);
-    if (!conditionStep || !conditionStep.conditionPaths) return [];
-
-    const pathStepIds = conditionStep.conditionPaths[path] || [];
-    return this.workflowSteps().filter((step) => pathStepIds.includes(step.id));
+  saveForm() {
+    this.saveCurrentForm();
+    console.log('✅ تم حفظ النموذج:', this.currentFormKey());
+    alert(`تم حفظ النموذج ${this.currentFormKey()} بنجاح! 💾`);
   }
 
-  // 🔄 Check if step is disabled
-  isStepDisabled(stepId: string): boolean {
-    return this.stepDisabled()[stepId] || false;
+  saveFormAsJSON() {
+    const formData = {
+      title: this.workflowTitle() || 'نموذج جديد',
+      description: this.workflowDescription() || 'وصف النموذج',
+      category: this.workflowCategory() || 'عام',
+      fields: this.formBuilderFields(),
+      createdAt: new Date().toISOString(),
+      version: '1.0.0',
+    };
+
+    const jsonString = JSON.stringify(formData, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `form_${Date.now()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    console.log('✅ تم حفظ النموذج كـ JSON:', formData);
+    alert('تم حفظ النموذج كملف JSON بنجاح! 📄');
   }
 
-  // 🔄 Check if step is in edit mode
-  isStepInEditMode(stepId: string): boolean {
-    return this.stepEditMode()[stepId] || false;
-  }
-
-  // 🔄 Form name editing functionality
   startFormNameEdit(formKey: string) {
     this.editingFormName.set(formKey);
     this.showFormNameEditor.set(true);
@@ -377,297 +356,6 @@ export class AppComponent {
     this.editingFormName.set('');
   }
 
-  // 🔄 Save individual workflow step
-  saveWorkflowStep(stepId: string) {
-    // Save current form data if any
-    if (this.currentFormKey()) {
-      this.saveCurrentForm();
-    }
-
-    // Find the step and update its saved status
-    this.workflowSteps.update((steps) => {
-      const step = steps.find((s) => s.id === stepId);
-      if (step) {
-        step.isSaved = true;
-        step.lastSaved = new Date().toLocaleTimeString();
-      }
-      return steps;
-    });
-
-    // Disable the step for editing
-    this.stepDisabled.update((disabled) => {
-      disabled[stepId] = true;
-      return disabled;
-    });
-
-    // Show success message
-    alert(
-      `✅ تم حفظ الخطوة "${
-        this.workflowSteps().find((s) => s.id === stepId)?.title
-      }" بنجاح!`
-    );
-  }
-
-  // 🔄 Enable step for editing
-  enableStepEditing(stepId: string) {
-    this.stepDisabled.update((disabled) => {
-      disabled[stepId] = false;
-      return disabled;
-    });
-
-    // Clear saved status
-    this.workflowSteps.update((steps) => {
-      const step = steps.find((s) => s.id === stepId);
-      if (step) {
-        step.isSaved = false;
-        step.lastSaved = null;
-      }
-      return steps;
-    });
-  }
-
-  // 👥 User/Admin Selection Methods
-  toggleUserSelection(stepId: string, userId: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) => {
-        if (step.id === stepId) {
-          const userIndex = step.selectedUsers.indexOf(userId);
-          if (userIndex > -1) {
-            step.selectedUsers.splice(userIndex, 1);
-          } else {
-            step.selectedUsers.push(userId);
-          }
-        }
-        return step;
-      })
-    );
-  }
-
-  toggleAdminSelection(stepId: string, adminId: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) => {
-        if (step.id === stepId) {
-          const adminIndex = step.selectedAdmins.indexOf(adminId);
-          if (adminIndex > -1) {
-            step.selectedAdmins.splice(adminIndex, 1);
-          } else {
-            step.selectedAdmins.push(adminId);
-          }
-        }
-        return step;
-      })
-    );
-  }
-
-  isUserSelected(stepId: string, userId: string): boolean {
-    const step = this.workflowSteps().find((s) => s.id === stepId);
-    return step?.selectedUsers?.includes(userId) || false;
-  }
-
-  isAdminSelected(stepId: string, adminId: string): boolean {
-    const step = this.workflowSteps().find((s) => s.id === stepId);
-    return step?.selectedAdmins?.includes(adminId) || false;
-  }
-
-  // 📋 Form Assignment Methods
-  toggleFormAssignment(stepId: string, formKey: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) => {
-        if (step.id === stepId) {
-          const formIndex = step.assignedForms.indexOf(formKey);
-          if (formIndex > -1) {
-            step.assignedForms.splice(formIndex, 1);
-          } else {
-            step.assignedForms.push(formKey);
-          }
-        }
-        return step;
-      })
-    );
-  }
-
-  isFormAssigned(stepId: string, formKey: string): boolean {
-    const step = this.workflowSteps().find((s) => s.id === stepId);
-    return step?.assignedForms?.includes(formKey) || false;
-  }
-
-  // 🔀 Condition Step Methods
-  updateConditionType(stepId: string, conditionType: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) => {
-        if (step.id === stepId) {
-          return { ...step, conditionType };
-        }
-        return step;
-      })
-    );
-  }
-
-  updateConditionValue(stepId: string, conditionValue: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) => {
-        if (step.id === stepId) {
-          return { ...step, conditionValue };
-        }
-        return step;
-      })
-    );
-  }
-
-  // 📝 Multiple Forms Support
-  createNewForm() {
-    const newFormKey = `form${this.createdForms().length + 1}`;
-    const newForm = {
-      key: newFormKey,
-      name: `Form ${this.createdForms().length + 1}`,
-      fields: [],
-      model: {},
-    };
-
-    this.createdForms.update((forms) => [...forms, newForm]);
-    this.currentFormKey.set(newFormKey);
-    this.formBuilderFields.set([]);
-    this.formBuilderModel.set({});
-  }
-
-  switchToForm(formKey: string) {
-    // Save current form data before switching
-    if (this.currentFormKey()) {
-      this.saveCurrentForm();
-    }
-
-    const form = this.createdForms().find((f) => f.key === formKey);
-    if (form) {
-      this.currentFormKey.set(formKey);
-      this.formBuilderFields.set([...form.fields]); // Create a copy to avoid reference issues
-      this.formBuilderModel.set({ ...form.model }); // Create a copy to avoid reference issues
-    }
-  }
-
-  saveCurrentForm() {
-    if (!this.currentFormKey()) return;
-
-    const currentForm = {
-      key: this.currentFormKey(),
-      name: `Form ${this.currentFormKey()}`,
-      fields: [...this.formBuilderFields()], // Create a copy
-      model: { ...this.formBuilderModel() }, // Create a copy
-    };
-
-    this.createdForms.update((forms) => {
-      const existingIndex = forms.findIndex((f) => f.key === currentForm.key);
-      if (existingIndex > -1) {
-        forms[existingIndex] = currentForm;
-      } else {
-        forms.push(currentForm);
-      }
-      return forms;
-    });
-  }
-
-  // New method to save form with user feedback
-  saveForm() {
-    this.saveCurrentForm();
-    console.log('✅ تم حفظ النموذج:', this.currentFormKey());
-    alert(`تم حفظ النموذج ${this.currentFormKey()} بنجاح! 💾`);
-  }
-
-  deleteWorkflowStep(stepId: string) {
-    this.workflowSteps.update((steps) =>
-      steps.filter((step) => step.id !== stepId)
-    );
-  }
-
-  editWorkflowStep(stepId: string) {
-    const step = this.workflowSteps().find((s) => s.id === stepId);
-    if (step) {
-      // Open edit modal or form
-      console.log('Editing step:', step);
-      this.openStepEditor(step);
-    }
-  }
-
-  openStepEditor(step: any) {
-    // This would open a modal or form to edit the step
-    console.log('Opening step editor for:', step);
-    // You can implement a modal here
-  }
-
-  updateStepTitle(stepId: string, newTitle: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) =>
-        step.id === stepId ? { ...step, title: newTitle } : step
-      )
-    );
-  }
-
-  updateStepQuestion(stepId: string, newQuestion: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) =>
-        step.id === stepId ? { ...step, question: newQuestion } : step
-      )
-    );
-  }
-
-  updateStepAnswer(stepId: string, newAnswer: string) {
-    this.workflowSteps.update((steps) =>
-      steps.map((step) =>
-        step.id === stepId ? { ...step, answer: newAnswer } : step
-      )
-    );
-  }
-
-  // 🎯 TrackBy functions for better performance and input focus
-  trackByStepId(index: number, step: any): string {
-    return step.id;
-  }
-
-  trackByFieldId(index: number, field: any): string {
-    return field.id;
-  }
-
-  trackByFormKey(index: number, form: any): string {
-    return form.key;
-  }
-
-  trackByUserId(index: number, user: any): string {
-    return user.id;
-  }
-
-  trackByAdminId(index: number, admin: any): string {
-    return admin.id;
-  }
-
-  // 🎯 دوال التنقل بين الخطوات
-  nextStep() {
-    if (this.currentStep() < this.totalSteps) {
-      this.currentStep.set(this.currentStep() + 1);
-    }
-  }
-
-  prevStep() {
-    if (this.currentStep() > 1) {
-      this.currentStep.set(this.currentStep() - 1);
-    }
-  }
-
-  goToStep(step: number) {
-    if (step >= 1 && step <= this.totalSteps) {
-      this.currentStep.set(step);
-    }
-  }
-
-  // ✅ حفظ بيانات الخطوة الأولى
-  saveWorkflowInfo() {
-    console.log('✅ تم حفظ معلومات الـ Workflow:', {
-      title: this.workflowTitle(),
-      description: this.workflowDescription(),
-      category: this.workflowCategory(),
-    });
-    this.nextStep();
-  }
-
-  // 🎨 دوال Form Builder
   addFormField(fieldType: string) {
     const newField = {
       id: `field_${Date.now()}`,
@@ -730,7 +418,6 @@ export class AppComponent {
     this.formBuilderFields.update((fields) =>
       fields.map((field, i) => {
         if (i === index) {
-          // Reset options for non-option fields
           const options =
             newType === 'select' ||
             newType === 'multiselect' ||
@@ -745,7 +432,6 @@ export class AppComponent {
             ...field,
             type: newType,
             options,
-            // Reset defaultValue for date/datetime fields
             defaultValue:
               newType === 'date' || newType === 'datetime'
                 ? ''
@@ -809,101 +495,331 @@ export class AppComponent {
   }
 
   saveFormBuilder() {
-    // Save current form data before moving to next step
     if (this.currentFormKey()) {
       this.saveCurrentForm();
     }
 
     console.log('✅ تم حفظ Form Builder:', this.formBuilderFields());
     console.log('✅ النماذج المحفوظة:', this.createdForms());
+    this.markStepAsCompleted(2);
     this.nextStep();
   }
 
-  saveFormAsJSON() {
-    const formData = {
-      title: this.workflowTitle() || 'نموذج جديد',
-      description: this.workflowDescription() || 'وصف النموذج',
-      category: this.workflowCategory() || 'عام',
-      fields: this.formBuilderFields(),
-      createdAt: new Date().toISOString(),
-      version: '1.0.0',
+  // 🔧 Workflow Designer Methods
+  addWorkflowStep() {
+    this.showStepTypeSelector.set(true);
+  }
+
+  createStepWithType(stepType: string) {
+    const newStepId = 'step' + Date.now();
+    const stepConfig: any = {
+      id: newStepId,
+      type: stepType,
+      title: this.getStepTypeTitle(stepType),
+      question: this.getStepTypeQuestion(stepType),
+      answer: this.getStepTypeAnswer(stepType),
+      icon: this.getStepTypeIcon(stepType),
+      color: this.getStepTypeColor(stepType),
+      canDelete: stepType !== 'end',
+      canEdit: true,
+      position: { x: 0, y: 0 },
+      selectedUsers: [],
+      selectedAdmins: [],
+      assignedForms: [],
+      conditionType: stepType === 'condition' ? 'yes_no' : null,
+      conditionValue: stepType === 'condition' ? '' : null,
+      nextSteps: [],
+      conditionPaths: stepType === 'condition' ? { yes: [], no: [] } : null,
+      isAssignmentCollapsed: false,
     };
 
-    const jsonString = JSON.stringify(formData, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+    this.workflowSteps.update((steps) => {
+      steps.push(stepConfig);
+      return steps;
+    });
 
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `form_${Date.now()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    console.log('✅ تم حفظ النموذج كـ JSON:', formData);
-    alert('تم حفظ النموذج كملف JSON بنجاح! 📄');
+    this.initializeAssignmentSection(newStepId, stepType);
+    this.showStepTypeSelector.set(false);
+    this.autoCompleteStep(3);
   }
 
-  openFormBuilder(formKey: string) {
-    this.selectedFormKey.set(formKey);
-    console.log('✅ فتح Form Builder للنموذج:', formKey);
+  cancelStepCreation() {
+    this.showStepTypeSelector.set(false);
   }
 
-  submitForm() {
-    console.log('✅ بيانات النموذج:', this.formBuilderModel());
-    alert('تم حفظ النموذج المرتبط بالخطوة!');
+  deleteWorkflowStep(stepId: string) {
+    this.workflowSteps.update((steps) =>
+      steps.filter((step) => step.id !== stepId)
+    );
   }
 
-  // 🎯 حفظ الـ Workflow النهائي
-  saveWorkflow() {
-    // Save current form data before final save
+  editWorkflowStep(stepId: string) {
+    const step = this.workflowSteps().find((s) => s.id === stepId);
+    if (step) {
+      console.log('Editing step:', step);
+    }
+  }
+
+  updateStepTitle(stepId: string, title: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => (step.id === stepId ? { ...step, title } : step))
+    );
+  }
+
+  updateStepQuestion(stepId: string, question: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => (step.id === stepId ? { ...step, question } : step))
+    );
+  }
+
+  updateStepAnswer(stepId: string, answer: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => (step.id === stepId ? { ...step, answer } : step))
+    );
+  }
+
+  toggleAssignmentSection(stepId: string) {
+    this.showAssignmentSections.update((sections) => {
+      sections[stepId] = !sections[stepId];
+      return sections;
+    });
+  }
+
+  toggleUserSelection(stepId: string, userId: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => {
+        if (step.id === stepId) {
+          const userIndex = step.selectedUsers.indexOf(userId);
+          if (userIndex > -1) {
+            step.selectedUsers.splice(userIndex, 1);
+          } else {
+            step.selectedUsers.push(userId);
+          }
+        }
+        return step;
+      })
+    );
+  }
+
+  toggleAdminSelection(stepId: string, adminId: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => {
+        if (step.id === stepId) {
+          const adminIndex = step.selectedAdmins.indexOf(adminId);
+          if (adminIndex > -1) {
+            step.selectedAdmins.splice(adminIndex, 1);
+          } else {
+            step.selectedAdmins.push(adminId);
+          }
+        }
+        return step;
+      })
+    );
+  }
+
+  toggleFormAssignment(stepId: string, formKey: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => {
+        if (step.id === stepId) {
+          const formIndex = step.assignedForms.indexOf(formKey);
+          if (formIndex > -1) {
+            step.assignedForms.splice(formIndex, 1);
+          } else {
+            step.assignedForms.push(formKey);
+          }
+        }
+        return step;
+      })
+    );
+  }
+
+  updateConditionType(stepId: string, conditionType: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => {
+        if (step.id === stepId) {
+          return { ...step, conditionType };
+        }
+        return step;
+      })
+    );
+  }
+
+  updateConditionValue(stepId: string, conditionValue: string) {
+    this.workflowSteps.update((steps) =>
+      steps.map((step) => {
+        if (step.id === stepId) {
+          return { ...step, conditionValue };
+        }
+        return step;
+      })
+    );
+  }
+
+  addStepToConditionPath(stepId: string, path: 'yes' | 'no', stepType: string) {
+    const newStepId = 'step' + Date.now();
+    const stepConfig: any = {
+      id: newStepId,
+      type: stepType,
+      title: this.getStepTypeTitle(stepType),
+      question: this.getStepTypeQuestion(stepType),
+      answer: this.getStepTypeAnswer(stepType),
+      icon: this.getStepTypeIcon(stepType),
+      color: this.getStepTypeColor(stepType),
+      canDelete: stepType !== 'end',
+      canEdit: true,
+      position: { x: 0, y: 0 },
+      selectedUsers: [],
+      selectedAdmins: [],
+      assignedForms: [],
+      conditionType: stepType === 'condition' ? 'yes_no' : null,
+      conditionValue: stepType === 'condition' ? '' : null,
+      nextSteps: [],
+      conditionPaths: stepType === 'condition' ? { yes: [], no: [] } : null,
+      isAssignmentCollapsed: false,
+    };
+
+    this.workflowSteps.update((steps) => {
+      steps.push(stepConfig);
+      return steps;
+    });
+
+    this.workflowSteps.update((steps) => {
+      const conditionStep = steps.find((s) => s.id === stepId);
+      if (conditionStep && conditionStep.conditionPaths) {
+        conditionStep.conditionPaths[path].push(newStepId);
+      }
+      return steps;
+    });
+
+    alert(
+      `✅ تم إضافة خطوة ${this.getStepTypeTitle(stepType)} إلى مسار "${
+        path === 'yes' ? 'نعم' : 'لا'
+      }"`
+    );
+  }
+
+  saveWorkflowStep(stepId: string) {
     if (this.currentFormKey()) {
       this.saveCurrentForm();
     }
 
-    // Collect all assigned forms from workflow steps
-    const allAssignedForms = new Set<string>();
-    this.workflowSteps().forEach((step) => {
-      step.assignedForms.forEach((formKey: string) => {
-        allAssignedForms.add(formKey);
-      });
+    this.workflowSteps.update((steps) => {
+      const step = steps.find((s) => s.id === stepId);
+      if (step) {
+        step.isSaved = true;
+        step.lastSaved = new Date().toLocaleTimeString();
+      }
+      return steps;
     });
 
-    // Get the actual form data for assigned forms
-    const assignedFormsData = this.createdForms().filter((form) =>
-      allAssignedForms.has(form.key)
-    );
+    this.stepDisabled.update((disabled) => {
+      disabled[stepId] = true;
+      return disabled;
+    });
 
+    alert(
+      `✅ تم حفظ الخطوة "${
+        this.workflowSteps().find((s) => s.id === stepId)?.title
+      }" بنجاح!`
+    );
+  }
+
+  enableStepEditing(stepId: string) {
+    this.stepDisabled.update((disabled) => {
+      disabled[stepId] = false;
+      return disabled;
+    });
+
+    this.workflowSteps.update((steps) => {
+      const step = steps.find((s) => s.id === stepId);
+      if (step) {
+        step.isSaved = false;
+        step.lastSaved = null;
+      }
+      return steps;
+    });
+  }
+
+  // Helper methods for step types
+  getStepTypeTitle(stepType: string): string {
+    const titles: { [key: string]: string } = {
+      task: 'Task Step',
+      approval: 'Approval Step',
+      condition: 'Condition Step',
+      end: 'End Step',
+    };
+    return titles[stepType] || 'New Step';
+  }
+
+  getStepTypeQuestion(stepType: string): string {
+    const questions: { [key: string]: string } = {
+      task: 'What task should be performed?',
+      approval: 'Who should approve this?',
+      condition: 'What condition should be checked?',
+      end: 'Workflow completed',
+    };
+    return questions[stepType] || 'What should happen?';
+  }
+
+  getStepTypeAnswer(stepType: string): string {
+    const answers: { [key: string]: string } = {
+      task: 'Perform task',
+      approval: 'Wait for approval',
+      condition: 'Check condition',
+      end: 'End workflow',
+    };
+    return answers[stepType] || 'Default action';
+  }
+
+  getStepTypeIcon(stepType: string): string {
+    const icons: { [key: string]: string } = {
+      task: '💬',
+      approval: '✅',
+      condition: '🔀',
+      end: '🏁',
+    };
+    return icons[stepType] || '📋';
+  }
+
+  getStepTypeColor(stepType: string): string {
+    const colors: { [key: string]: string } = {
+      task: '#10B981',
+      approval: '#F59E0B',
+      condition: '#8B5CF6',
+      end: '#EF4444',
+    };
+    return colors[stepType] || '#6B7280';
+  }
+
+  initializeAssignmentSection(stepId: string, stepType: string) {
+    if (this.canStepHaveAssignments(stepType)) {
+      this.showAssignmentSections.update((sections) => {
+        sections[stepId] = true;
+        return sections;
+      });
+    }
+  }
+
+  canStepHaveAssignments(stepType: string): boolean {
+    return !['start', 'end', 'condition'].includes(stepType);
+  }
+
+  // 🎯 حفظ الـ Workflow النهائي
+  saveWorkflow() {
     const workflowData = {
       title: this.workflowTitle(),
       description: this.workflowDescription(),
       category: this.workflowCategory(),
-      formFields: this.formBuilderFields(),
-      workflowSteps: this.workflowSteps().map((step) => ({
-        ...step,
-        assignedFormsData: step.assignedForms
-          .map((formKey: string) =>
-            this.createdForms().find((f) => f.key === formKey)
-          )
-          .filter(Boolean),
-      })),
+      workflowSteps: this.workflowSteps(),
       createdForms: this.createdForms(),
-      assignedForms: assignedFormsData,
       demoUsers: this.demoUsers,
       demoAdmins: this.demoAdmins,
       schemeCode: this.schemeCode,
-      totalAssignedForms: allAssignedForms.size,
     };
 
     console.log('✅ تم حفظ الـ Workflow بنجاح!', workflowData);
-
-    if (allAssignedForms.size === 0) {
-      alert('⚠️ تحذير: لم يتم اختيار أي نموذج في الـ Workflow!');
-    } else {
-      alert(
-        `تم حفظ الـ Workflow بنجاح! 🎉\nتم ربط ${allAssignedForms.size} نموذج(ات) بالـ Workflow`
-      );
-    }
+    alert('تم حفظ الـ Workflow بنجاح! 🎉');
+    this.markStepAsCompleted(3);
+    this.nextStep();
   }
 }

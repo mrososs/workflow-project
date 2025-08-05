@@ -1,0 +1,386 @@
+<div class="form-builder-container">
+  <!-- 📋 Multiple Forms Management -->
+  <div class="forms-management">
+    <div class="forms-header">
+      <h3>📋 إدارة النماذج</h3>
+      <button class="btn-create-form" (click)="createNewForm.emit()">
+        ➕ إنشاء نموذج جديد
+      </button>
+    </div>
+
+    <div class="forms-list" *ngIf="createdForms().length > 0">
+      <div
+        *ngFor="let form of createdForms(); trackBy: trackByFormKey"
+        class="form-item"
+        [class.active]="currentFormKey() === form.key"
+      >
+        <div class="form-info" (click)="switchToForm.emit(form.key)">
+          <!-- Form Name Editor -->
+          <div *ngIf="editingFormName() === form.key" class="form-name-editor">
+            <input
+              type="text"
+              [value]="form.name"
+              (blur)="saveFormName.emit($any($event.target).value)"
+              (keyup.enter)="saveFormName.emit($any($event.target).value)"
+              (keyup.escape)="cancelFormNameEdit.emit()"
+              class="form-name-input"
+              placeholder="اسم النموذج"
+              autofocus
+            />
+          </div>
+          <!-- Form Name Display -->
+          <div *ngIf="editingFormName() !== form.key" class="form-name-display">
+            <span
+              class="form-name"
+              (dblclick)="startFormNameEdit.emit(form.key)"
+              >{{ form.name }}</span
+            >
+            <button
+              class="btn-edit-form-name"
+              (click)="startFormNameEdit.emit(form.key)"
+              title="تعديل اسم النموذج"
+            >
+              ✏️
+            </button>
+          </div>
+          <span class="form-fields-count"
+            >{{ form.fields.length || 0 }} حقول</span
+          >
+        </div>
+        <div class="form-status">
+          <span *ngIf="form.fields.length > 0" class="status-saved"
+            >💾 محفوظ</span
+          >
+          <span *ngIf="form.fields.length === 0" class="status-empty"
+            >📝 فارغ</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="createdForms().length === 0" class="empty-forms-state">
+      <div class="empty-icon">📝</div>
+      <h4>لا توجد نماذج بعد</h4>
+      <p>انقر على "إنشاء نموذج جديد" لبدء تصميم النموذج الأول</p>
+    </div>
+  </div>
+
+  <div class="form-builder-container" *ngIf="currentFormKey()">
+    <!-- 🛠️ Toolbox -->
+    <div class="toolbox-section">
+      <h3>🛠️ Toolbox</h3>
+      <div class="field-types">
+        <div
+          *ngFor="let fieldType of availableFieldTypes"
+          class="field-type"
+          (click)="addFormField.emit(fieldType.type)"
+        >
+          <span class="field-icon">{{ fieldType.icon }}</span>
+          <span class="field-label">{{ fieldType.label }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📝 Form Preview -->
+    <div class="form-preview-section">
+      <div class="form-preview-header">
+        <h3>📝 معاينة النموذج: {{ currentFormKey() }}</h3>
+        <button
+          class="btn-save-form"
+          (click)="saveForm.emit()"
+          [disabled]="formBuilderFields().length === 0"
+        >
+          💾 حفظ النموذج
+        </button>
+      </div>
+      <div class="form-preview">
+        <div class="preview-form">
+          <div
+            *ngFor="
+              let field of formBuilderFields();
+              let i = index;
+              trackBy: trackByFieldId
+            "
+            class="form-field"
+          >
+            <div class="field-header">
+              <div class="field-basic-controls">
+                <input
+                  type="text"
+                  [value]="field.label || ''"
+                  (input)="onUpdateFieldLabel(i, $any($event.target).value)"
+                  class="field-label-input"
+                  placeholder="اسم الحقل"
+                />
+                <div class="field-controls">
+                  <button
+                    type="button"
+                    class="btn-toggle"
+                    [class.required]="field.required"
+                    (click)="toggleFieldRequired.emit(i)"
+                    title="مطلوب"
+                  >
+                    ⭐
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-remove"
+                    (click)="removeFormField.emit(i)"
+                    title="حذف"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <!-- إعدادات الحقل -->
+              <div class="field-settings">
+                <div class="setting-group">
+                  <label>نوع الحقل:</label>
+                  <select
+                    [value]="field.type"
+                    (change)="onUpdateFieldType(i, $any($event.target).value)"
+                    class="setting-input"
+                  >
+                    <option value="input">نص</option>
+                    <option value="textarea">نص طويل</option>
+                    <option value="email">بريد إلكتروني</option>
+                    <option value="number">رقم</option>
+                    <option value="phone">هاتف</option>
+                    <option value="date">تاريخ</option>
+                    <option value="datetime">تاريخ ووقت</option>
+                    <option value="select">قائمة منسدلة</option>
+                    <option value="multiselect">اختيار متعدد</option>
+                    <option value="radio">نعم/لا</option>
+                    <option value="file">ملف مرفق</option>
+                    <option value="paragraph">فقرة نصية</option>
+                  </select>
+                </div>
+
+                <div class="setting-group">
+                  <label>Placeholder:</label>
+                  <input
+                    type="text"
+                    [value]="field.placeholder || ''"
+                    (input)="
+                      onUpdateFieldPlaceholder(i, $any($event.target).value)
+                    "
+                    class="setting-input"
+                    placeholder="نص توضيحي"
+                  />
+                </div>
+
+                <div class="setting-group">
+                  <label>القيمة الافتراضية:</label>
+                  <input
+                    type="text"
+                    [value]="field.defaultValue || ''"
+                    (input)="
+                      onUpdateFieldDefaultValue(i, $any($event.target).value)
+                    "
+                    class="setting-input"
+                    placeholder="قيمة افتراضية"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-preview">
+              <!-- عرض الحقل حسب نوعه -->
+              <div class="field-display">
+                <label>{{ field.label || "حقل جديد" }}</label>
+
+                <!-- Input Text -->
+                <input
+                  *ngIf="field.type === 'input'"
+                  type="text"
+                  [placeholder]="field.placeholder || 'أدخل النص'"
+                  [value]="field.defaultValue || ''"
+                  class="preview-input"
+                />
+
+                <!-- Textarea -->
+                <textarea
+                  *ngIf="field.type === 'textarea'"
+                  [placeholder]="field.placeholder || 'أدخل النص'"
+                  class="preview-textarea"
+                  rows="3"
+                  >{{ field.defaultValue || "" }}</textarea
+                >
+
+                <!-- Email -->
+                <input
+                  *ngIf="field.type === 'email'"
+                  type="email"
+                  [placeholder]="field.placeholder || 'أدخل البريد الإلكتروني'"
+                  [value]="field.defaultValue || ''"
+                  class="preview-input"
+                />
+
+                <!-- Number -->
+                <input
+                  *ngIf="field.type === 'number'"
+                  type="number"
+                  [placeholder]="field.placeholder || 'أدخل الرقم'"
+                  [value]="field.defaultValue || ''"
+                  class="preview-input"
+                />
+
+                <!-- Phone -->
+                <input
+                  *ngIf="field.type === 'phone'"
+                  type="tel"
+                  [placeholder]="field.placeholder || 'أدخل رقم الهاتف'"
+                  [value]="field.defaultValue || ''"
+                  class="preview-input"
+                />
+
+                <!-- Date -->
+                <input
+                  *ngIf="field.type === 'date'"
+                  type="date"
+                  class="preview-input"
+                />
+
+                <!-- DateTime -->
+                <input
+                  *ngIf="field.type === 'datetime'"
+                  type="datetime-local"
+                  class="preview-input"
+                />
+
+                <!-- Select -->
+                <select *ngIf="field.type === 'select'" class="preview-select">
+                  <option value="">اختر...</option>
+                  <option
+                    *ngFor="let option of field.options || []"
+                    [value]="option.value"
+                  >
+                    {{ option.label }}
+                  </option>
+                </select>
+
+                <!-- إدارة الـ Options للحقول المنسدلة -->
+                <div
+                  *ngIf="
+                    field.type === 'select' ||
+                    field.type === 'multiselect' ||
+                    field.type === 'radio'
+                  "
+                  class="options-manager"
+                >
+                  <h4>إدارة الخيارات:</h4>
+                  <div class="options-list">
+                    <div
+                      *ngFor="
+                        let option of field.options || [];
+                        let optIndex = index
+                      "
+                      class="option-item"
+                    >
+                      <input
+                        type="text"
+                        [value]="option.label"
+                        (input)="
+                          onUpdateFieldOption(
+                            i,
+                            optIndex,
+                            'label',
+                            $any($event.target).value
+                          )
+                        "
+                        class="option-label-input"
+                        placeholder="نص الخيار"
+                      />
+                      <input
+                        type="text"
+                        [value]="option.value"
+                        (input)="
+                          onUpdateFieldOption(
+                            i,
+                            optIndex,
+                            'value',
+                            $any($event.target).value
+                          )
+                        "
+                        class="option-value-input"
+                        placeholder="قيمة الخيار"
+                      />
+                      <button
+                        type="button"
+                        class="btn-remove-option"
+                        (click)="onRemoveFieldOption(i, optIndex)"
+                        title="حذف الخيار"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-add-option"
+                    (click)="addFieldOption.emit(i)"
+                  >
+                    ➕ إضافة خيار جديد
+                  </button>
+                </div>
+
+                <!-- Multi Select -->
+                <div
+                  *ngIf="field.type === 'multiselect'"
+                  class="preview-checkboxes"
+                >
+                  <div
+                    *ngFor="let option of field.options || []"
+                    class="checkbox-item"
+                  >
+                    <input type="checkbox" [id]="option.value" />
+                    <label [for]="option.value">{{ option.label }}</label>
+                  </div>
+                </div>
+
+                <!-- Radio -->
+                <div *ngIf="field.type === 'radio'" class="preview-radios">
+                  <div
+                    *ngFor="let option of field.options || []"
+                    class="radio-item"
+                  >
+                    <input type="radio" [name]="field.id" [id]="option.value" />
+                    <label [for]="option.value">{{ option.label }}</label>
+                  </div>
+                </div>
+
+                <!-- File -->
+                <input
+                  *ngIf="field.type === 'file'"
+                  type="file"
+                  class="preview-file"
+                />
+
+                <!-- Paragraph -->
+                <div
+                  *ngIf="field.type === 'paragraph'"
+                  class="preview-paragraph"
+                >
+                  <p>{{ field.placeholder || "نص الفقرة يظهر هنا..." }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="formBuilderFields().length === 0" class="empty-form">
+          <p>انقر على الحقول من الـ Toolbox لبدء تصميم النموذج</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty Form Builder State -->
+  <div *ngIf="!currentFormKey()" class="empty-form-builder">
+    <div class="empty-form-icon">📝</div>
+    <h3>لم يتم اختيار نموذج</h3>
+    <p>انقر على "إنشاء نموذج جديد" لبدء تصميم النموذج الأول</p>
+  </div>
+</div>

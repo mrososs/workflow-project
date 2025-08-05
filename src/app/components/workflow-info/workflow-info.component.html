@@ -1,0 +1,65 @@
+<div class="step-content">
+  <div class="step-header">
+    <h2>📝 تصميم النموذج</h2>
+    <p>أدخل معلومات الـ Workflow الأساسية</p>
+  </div>
+
+  <div class="form-container">
+    <div class="form-section">
+      <div class="form-group">
+        <label for="title">العنوان *</label>
+        <input
+          id="title"
+          type="text"
+          [value]="workflowTitle()"
+          (input)="workflowTitle.set($any($event.target).value)"
+          placeholder="أدخل عنوان الـ Workflow"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="description">الوصف *</label>
+        <textarea
+          id="description"
+          [value]="workflowDescription()"
+          (input)="workflowDescription.set($any($event.target).value)"
+          placeholder="أدخل وصف الـ Workflow"
+          class="form-control"
+          rows="3"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-group">
+        <label for="category">الفئة *</label>
+        <select
+          id="category"
+          [value]="workflowCategory()"
+          (change)="workflowCategory.set($any($event.target).value)"
+          class="form-control"
+        >
+          <option value="">اختر الفئة</option>
+          <option value="social-research">البحث الاجتماعي والدراسات</option>
+          <option value="business-process">عمليات الأعمال</option>
+          <option value="hr-processes">عمليات الموارد البشرية</option>
+          <option value="approval-workflows">سير العمل للموافقات</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-actions">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="onSaveWorkflowInfo()"
+      [disabled]="
+        !workflowTitle() || !workflowDescription() || !workflowCategory()
+      "
+    >
+      التالي →
+    </button>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<!-- 🎯 شريط التقدم -->
+<div class="progress-bar">
+  <div
+    class="step"
+    [class.active]="currentStep >= 1"
+    [class.completed]="stepCompleted[1]"
+    [class.disabled]="isStepDisabled(1)"
+    [class.current]="currentStep === 1"
+    (click)="goToStep(1)"
+  >
+    <div class="step-number">
+      <span *ngIf="stepCompleted[1]">✓</span>
+      <span *ngIf="!stepCompleted[1]">1</span>
+    </div>
+    <div class="step-title">معلومات الـ Workflow</div>
+  </div>
+  <div
+    class="step"
+    [class.active]="currentStep >= 2"
+    [class.completed]="stepCompleted[2]"
+    [class.disabled]="isStepDisabled(2)"
+    [class.current]="currentStep === 2"
+    (click)="goToStep(2)"
+  >
+    <div class="step-number">
+      <span *ngIf="stepCompleted[2]">✓</span>
+      <span *ngIf="!stepCompleted[2]">2</span>
+    </div>
+    <div class="step-title">تصميم النموذج</div>
+  </div>
+  <div
+    class="step"
+    [class.active]="currentStep >= 3"
+    [class.completed]="stepCompleted[3]"
+    [class.disabled]="isStepDisabled(3)"
+    [class.current]="currentStep === 3"
+    (click)="goToStep(3)"
+  >
+    <div class="step-number">
+      <span *ngIf="stepCompleted[3]">✓</span>
+      <span *ngIf="!stepCompleted[3]">3</span>
+    </div>
+    <div class="step-title">تصميم الـ Workflow</div>
+  </div>
+  <div
+    class="step"
+    [class.active]="currentStep >= 4"
+    [class.completed]="stepCompleted[4]"
+    [class.disabled]="isStepDisabled(4)"
+    [class.current]="currentStep === 4"
+    (click)="goToStep(4)"
+  >
+    <div class="step-number">
+      <span *ngIf="stepCompleted[4]">✓</span>
+      <span *ngIf="!stepCompleted[4]">4</span>
+    </div>
+    <div class="step-title">تغيير الصلاحيات</div>
+  </div>
+  <div
+    class="step"
+    [class.active]="currentStep >= 5"
+    [class.completed]="stepCompleted[5]"
+    [class.disabled]="isStepDisabled(5)"
+    [class.current]="currentStep === 5"
+    (click)="goToStep(5)"
+  >
+    <div class="step-number">
+      <span *ngIf="stepCompleted[5]">✓</span>
+      <span *ngIf="!stepCompleted[5]">5</span>
+    </div>
+    <div class="step-title">النشر</div>
+  </div>
+</div>

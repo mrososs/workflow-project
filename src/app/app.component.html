@@ -1,92 +1,21 @@
 <!-- 🎯 شريط التقدم -->
-<div class="progress-bar">
-  <div class="step" [class.active]="currentStep() >= 1" (click)="goToStep(1)">
-    <div class="step-number">1</div>
-    <div class="step-title">معلومات الـ Workflow</div>
-  </div>
-  <div class="step" [class.active]="currentStep() >= 2" (click)="goToStep(2)">
-    <div class="step-number">2</div>
-    <div class="step-title">تصميم النموذج</div>
-  </div>
-  <div class="step" [class.active]="currentStep() >= 3" (click)="goToStep(3)">
-    <div class="step-number">3</div>
-    <div class="step-title">تصميم الـ Workflow</div>
-  </div>
-  <div class="step" [class.active]="currentStep() >= 4" (click)="goToStep(4)">
-    <div class="step-number">4</div>
-    <div class="step-title">تغيير الصلاحيات</div>
-  </div>
-  <div class="step" [class.active]="currentStep() >= 5" (click)="goToStep(5)">
-    <div class="step-number">5</div>
-    <div class="step-title">النشر</div>
-  </div>
-</div>
+<app-progress-bar
+  [currentStep]="currentStep()"
+  [totalSteps]="totalSteps"
+  [stepCompleted]="stepCompleted()"
+  (stepChange)="goToStep($event)"
+>
+</app-progress-bar>
 
 <!-- 📝 الخطوة الأولى: معلومات الـ Workflow -->
-<div *ngIf="currentStep() === 1" class="step-content">
-  <div class="step-header">
-    <h2>📝 تصميم النموذج</h2>
-    <p>أدخل معلومات الـ Workflow الأساسية</p>
-  </div>
-
-  <div class="form-container">
-    <div class="form-section">
-      <div class="form-group">
-        <label for="title">العنوان *</label>
-        <input
-          id="title"
-          type="text"
-          [value]="workflowTitle()"
-          (input)="workflowTitle.set($any($event.target).value)"
-          placeholder="أدخل عنوان الـ Workflow"
-          class="form-control"
-        />
-      </div>
-
-      <div class="form-group">
-        <label for="description">الوصف *</label>
-        <textarea
-          id="description"
-          [value]="workflowDescription()"
-          (input)="workflowDescription.set($any($event.target).value)"
-          placeholder="أدخل وصف الـ Workflow"
-          class="form-control"
-          rows="3"
-        ></textarea>
-      </div>
-    </div>
-
-    <div class="form-section">
-      <div class="form-group">
-        <label for="category">الفئة *</label>
-        <select
-          id="category"
-          [value]="workflowCategory()"
-          (change)="workflowCategory.set($any($event.target).value)"
-          class="form-control"
-        >
-          <option value="">اختر الفئة</option>
-          <option value="social-research">البحث الاجتماعي والدراسات</option>
-          <option value="business-process">عمليات الأعمال</option>
-          <option value="hr-processes">عمليات الموارد البشرية</option>
-          <option value="approval-workflows">سير العمل للموافقات</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <div class="step-actions">
-    <button
-      type="button"
-      class="btn btn-primary"
-      (click)="saveWorkflowInfo()"
-      [disabled]="
-        !workflowTitle() || !workflowDescription() || !workflowCategory()
-      "
-    >
-      التالي →
-    </button>
-  </div>
+<div *ngIf="currentStep() === 1">
+  <app-workflow-info
+    [workflowTitle]="workflowTitle"
+    [workflowDescription]="workflowDescription"
+    [workflowCategory]="workflowCategory"
+    (saveWorkflowInfo)="saveWorkflowInfo()"
+  >
+  </app-workflow-info>
 </div>
 
 <!-- 🎨 الخطوة الثانية: Form Builder -->
@@ -96,406 +25,54 @@
     <p>صمم النموذج الخاص بك باختيار الحقول المطلوبة</p>
   </div>
 
-  <!-- 📋 Multiple Forms Management -->
-  <div class="forms-management">
-    <div class="forms-header">
-      <h3>📋 إدارة النماذج</h3>
-      <button class="btn-create-form" (click)="createNewForm()">
-        ➕ إنشاء نموذج جديد
-      </button>
-    </div>
-
-    <div class="forms-list" *ngIf="createdForms().length > 0">
-      <div
-        *ngFor="let form of createdForms(); trackBy: trackByFormKey"
-        class="form-item"
-        [class.active]="currentFormKey() === form.key"
-      >
-        <div class="form-info" (click)="switchToForm(form.key)">
-          <!-- Form Name Editor -->
-          <div *ngIf="editingFormName() === form.key" class="form-name-editor">
-            <input
-              type="text"
-              [value]="form.name"
-              (blur)="saveFormName($any($event.target).value)"
-              (keyup.enter)="saveFormName($any($event.target).value)"
-              (keyup.escape)="cancelFormNameEdit()"
-              class="form-name-input"
-              placeholder="اسم النموذج"
-              autofocus
-            />
-          </div>
-          <!-- Form Name Display -->
-          <div *ngIf="editingFormName() !== form.key" class="form-name-display">
-            <span class="form-name" (dblclick)="startFormNameEdit(form.key)">{{
-              form.name
-            }}</span>
-            <button
-              class="btn-edit-form-name"
-              (click)="startFormNameEdit(form.key)"
-              title="تعديل اسم النموذج"
-            >
-              ✏️
-            </button>
-          </div>
-          <span class="form-fields-count"
-            >{{ form.fields?.length || 0 }} حقول</span
-          >
-        </div>
-        <div class="form-status">
-          <span *ngIf="form.fields?.length > 0" class="status-saved"
-            >💾 محفوظ</span
-          >
-          <span *ngIf="form.fields?.length === 0" class="status-empty"
-            >📝 فارغ</span
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty State -->
-    <div *ngIf="createdForms().length === 0" class="empty-forms-state">
-      <div class="empty-icon">📝</div>
-      <h4>لا توجد نماذج بعد</h4>
-      <p>انقر على "إنشاء نموذج جديد" لبدء تصميم النموذج الأول</p>
-    </div>
-  </div>
-
-  <div class="form-builder-container" *ngIf="currentFormKey()">
-    <!-- 🛠️ Toolbox -->
-    <div class="toolbox-section">
-      <h3>🛠️ Toolbox</h3>
-      <div class="field-types">
-        <div
-          *ngFor="let fieldType of availableFieldTypes"
-          class="field-type"
-          (click)="addFormField(fieldType.type)"
-        >
-          <span class="field-icon">{{ fieldType.icon }}</span>
-          <span class="field-label">{{ fieldType.label }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 📝 Form Preview -->
-    <div class="form-preview-section">
-      <div class="form-preview-header">
-        <h3>📝 معاينة النموذج: {{ currentFormKey() }}</h3>
-        <button
-          class="btn-save-form"
-          (click)="saveForm()"
-          [disabled]="formBuilderFields().length === 0"
-        >
-          💾 حفظ النموذج
-        </button>
-      </div>
-      <div class="form-preview">
-        <div class="preview-form">
-          <div
-            *ngFor="
-              let field of formBuilderFields();
-              let i = index;
-              trackBy: trackByFieldId
-            "
-            class="form-field"
-          >
-            <div class="field-header">
-              <div class="field-basic-controls">
-                <input
-                  type="text"
-                  [value]="field.label || ''"
-                  (input)="updateFieldLabel(i, $any($event.target).value)"
-                  class="field-label-input"
-                  placeholder="اسم الحقل"
-                />
-                <div class="field-controls">
-                  <button
-                    type="button"
-                    class="btn-toggle"
-                    [class.required]="field.required"
-                    (click)="toggleFieldRequired(i)"
-                    title="مطلوب"
-                  >
-                    ⭐
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-remove"
-                    (click)="removeFormField(i)"
-                    title="حذف"
-                  >
-                    🗑️
-                  </button>
-                </div>
-              </div>
-
-              <!-- إعدادات الحقل -->
-              <div class="field-settings">
-                <div class="setting-group">
-                  <label>نوع الحقل:</label>
-                  <select
-                    [value]="field.type"
-                    (change)="updateFieldType(i, $any($event.target).value)"
-                    class="setting-input"
-                  >
-                    <option value="input">نص</option>
-                    <option value="textarea">نص طويل</option>
-                    <option value="email">بريد إلكتروني</option>
-                    <option value="number">رقم</option>
-                    <option value="phone">هاتف</option>
-                    <option value="date">تاريخ</option>
-                    <option value="datetime">تاريخ ووقت</option>
-                    <option value="select">قائمة منسدلة</option>
-                    <option value="multiselect">اختيار متعدد</option>
-                    <option value="radio">نعم/لا</option>
-                    <option value="file">ملف مرفق</option>
-                    <option value="paragraph">فقرة نصية</option>
-                  </select>
-                </div>
-
-                <div class="setting-group">
-                  <label>Placeholder:</label>
-                  <input
-                    type="text"
-                    [value]="field.placeholder || ''"
-                    (input)="
-                      updateFieldPlaceholder(i, $any($event.target).value)
-                    "
-                    class="setting-input"
-                    placeholder="نص توضيحي"
-                  />
-                </div>
-
-                <div class="setting-group">
-                  <label>القيمة الافتراضية:</label>
-                  <input
-                    type="text"
-                    [value]="field.defaultValue || ''"
-                    (input)="
-                      updateFieldDefaultValue(i, $any($event.target).value)
-                    "
-                    class="setting-input"
-                    placeholder="قيمة افتراضية"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="field-preview">
-              <!-- عرض الحقل حسب نوعه -->
-              <div class="field-display">
-                <label>{{ field.label || "حقل جديد" }}</label>
-
-                <!-- Input Text -->
-                <input
-                  *ngIf="field.type === 'input'"
-                  type="text"
-                  [placeholder]="field.placeholder || 'أدخل النص'"
-                  [value]="field.defaultValue || ''"
-                  class="preview-input"
-                />
-
-                <!-- Textarea -->
-                <textarea
-                  *ngIf="field.type === 'textarea'"
-                  [placeholder]="field.placeholder || 'أدخل النص'"
-                  class="preview-textarea"
-                  rows="3"
-                  >{{ field.defaultValue || "" }}</textarea
-                >
-
-                <!-- Email -->
-                <input
-                  *ngIf="field.type === 'email'"
-                  type="email"
-                  [placeholder]="field.placeholder || 'أدخل البريد الإلكتروني'"
-                  [value]="field.defaultValue || ''"
-                  class="preview-input"
-                />
-
-                <!-- Number -->
-                <input
-                  *ngIf="field.type === 'number'"
-                  type="number"
-                  [placeholder]="field.placeholder || 'أدخل الرقم'"
-                  [value]="field.defaultValue || ''"
-                  class="preview-input"
-                />
-
-                <!-- Phone -->
-                <input
-                  *ngIf="field.type === 'phone'"
-                  type="tel"
-                  [placeholder]="field.placeholder || 'أدخل رقم الهاتف'"
-                  [value]="field.defaultValue || ''"
-                  class="preview-input"
-                />
-
-                <!-- Date -->
-                <input
-                  *ngIf="field.type === 'date'"
-                  type="date"
-                  class="preview-input"
-                />
-
-                <!-- DateTime -->
-                <input
-                  *ngIf="field.type === 'datetime'"
-                  type="datetime-local"
-                  class="preview-input"
-                />
-
-                <!-- Select -->
-                <select *ngIf="field.type === 'select'" class="preview-select">
-                  <option value="">اختر...</option>
-                  <option
-                    *ngFor="let option of field.options"
-                    [value]="option.value"
-                  >
-                    {{ option.label }}
-                  </option>
-                </select>
-
-                <!-- إدارة الـ Options للحقول المنسدلة -->
-                <div
-                  *ngIf="
-                    field.type === 'select' ||
-                    field.type === 'multiselect' ||
-                    field.type === 'radio'
-                  "
-                  class="options-manager"
-                >
-                  <h4>إدارة الخيارات:</h4>
-                  <div class="options-list">
-                    <div
-                      *ngFor="let option of field.options; let optIndex = index"
-                      class="option-item"
-                    >
-                      <input
-                        type="text"
-                        [value]="option.label"
-                        (input)="
-                          updateFieldOption(
-                            i,
-                            optIndex,
-                            'label',
-                            $any($event.target).value
-                          )
-                        "
-                        class="option-label-input"
-                        placeholder="نص الخيار"
-                      />
-                      <input
-                        type="text"
-                        [value]="option.value"
-                        (input)="
-                          updateFieldOption(
-                            i,
-                            optIndex,
-                            'value',
-                            $any($event.target).value
-                          )
-                        "
-                        class="option-value-input"
-                        placeholder="قيمة الخيار"
-                      />
-                      <button
-                        type="button"
-                        class="btn-remove-option"
-                        (click)="removeFieldOption(i, optIndex)"
-                        title="حذف الخيار"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn-add-option"
-                    (click)="addFieldOption(i)"
-                  >
-                    ➕ إضافة خيار جديد
-                  </button>
-                </div>
-
-                <!-- Multi Select -->
-                <div
-                  *ngIf="field.type === 'multiselect'"
-                  class="preview-checkboxes"
-                >
-                  <div
-                    *ngFor="let option of field.options"
-                    class="checkbox-item"
-                  >
-                    <input type="checkbox" [id]="option.value" />
-                    <label [for]="option.value">{{ option.label }}</label>
-                  </div>
-                </div>
-
-                <!-- Radio -->
-                <div *ngIf="field.type === 'radio'" class="preview-radios">
-                  <div *ngFor="let option of field.options" class="radio-item">
-                    <input type="radio" [name]="field.id" [id]="option.value" />
-                    <label [for]="option.value">{{ option.label }}</label>
-                  </div>
-                </div>
-
-                <!-- File -->
-                <input
-                  *ngIf="field.type === 'file'"
-                  type="file"
-                  class="preview-file"
-                />
-
-                <!-- Paragraph -->
-                <div
-                  *ngIf="field.type === 'paragraph'"
-                  class="preview-paragraph"
-                >
-                  <p>{{ field.placeholder || "نص الفقرة يظهر هنا..." }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div *ngIf="formBuilderFields().length === 0" class="empty-form">
-          <p>انقر على الحقول من الـ Toolbox لبدء تصميم النموذج</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Empty Form Builder State -->
-  <div *ngIf="!currentFormKey()" class="empty-form-builder">
-    <div class="empty-form-icon">📝</div>
-    <h3>لم يتم اختيار نموذج</h3>
-    <p>انقر على "إنشاء نموذج جديد" لبدء تصميم النموذج الأول</p>
-  </div>
+  <app-form-builder
+    [createdForms]="createdForms"
+    [currentFormKey]="currentFormKey"
+    [formBuilderFields]="formBuilderFields"
+    [formBuilderModel]="formBuilderModel"
+    [editingFormName]="editingFormName"
+    [showFormNameEditor]="showFormNameEditor"
+    (createNewForm)="createNewForm()"
+    (switchToForm)="switchToForm($event)"
+    (saveCurrentForm)="saveCurrentForm()"
+    (saveForm)="saveForm()"
+    (saveFormAsJSON)="saveFormAsJSON()"
+    (startFormNameEdit)="startFormNameEdit($event)"
+    (saveFormName)="saveFormName($event)"
+    (cancelFormNameEdit)="cancelFormNameEdit()"
+    (addFormField)="addFormField($event)"
+    (removeFormField)="removeFormField($event)"
+    (updateFieldLabel)="updateFieldLabel($event.index, $event.label)"
+    (toggleFieldRequired)="toggleFieldRequired($event)"
+    (updateFieldPlaceholder)="
+      updateFieldPlaceholder($event.index, $event.placeholder)
+    "
+    (updateFieldDefaultValue)="
+      updateFieldDefaultValue($event.index, $event.defaultValue)
+    "
+    (updateFieldType)="updateFieldType($event.index, $event.type)"
+    (addFieldOption)="addFieldOption($event)"
+    (updateFieldOption)="
+      updateFieldOption(
+        $event.index,
+        $event.optionIndex,
+        $event.property,
+        $event.value
+      )
+    "
+    (removeFieldOption)="removeFieldOption($event.index, $event.optionIndex)"
+    (saveFormBuilder)="saveFormBuilder()"
+    (prevStep)="prevStep()"
+  >
+  </app-form-builder>
 
   <div class="step-actions">
     <button type="button" class="btn btn-secondary" (click)="prevStep()">
       ← السابق
     </button>
-    <div class="form-actions">
-      <button
-        type="button"
-        class="btn btn-info"
-        (click)="saveFormAsJSON()"
-        [disabled]="formBuilderFields().length === 0"
-        title="حفظ النموذج كملف JSON"
-      >
-        💾 Save as JSON
-      </button>
-      <button
-        type="button"
-        class="btn btn-primary"
-        (click)="saveFormBuilder()"
-        [disabled]="formBuilderFields().length === 0"
-      >
-        التالي →
-      </button>
-    </div>
+    <button type="button" class="btn btn-primary" (click)="nextStep()">
+      التالي →
+    </button>
   </div>
 </div>
 
@@ -506,352 +83,42 @@
     <p>صمم سير العمل الخاص بك</p>
   </div>
 
-  <div class="workflow-container">
-    <!-- 🎨 Custom Workflow Designer -->
-    <div class="custom-workflow-designer">
-      <!-- Fixed Add Step Button -->
-      <div class="fixed-add-step-btn">
-        <button
-          class="btn-add-step-fixed"
-          (click)="addWorkflowStep()"
-          title="إضافة خطوة جديدة"
-        >
-          ➕
-        </button>
-      </div>
-
-      <!-- Workflow Steps -->
-      <div class="workflow-steps">
-        <div
-          *ngFor="
-            let step of workflowSteps();
-            let i = index;
-            trackBy: trackByStepId
-          "
-          class="workflow-step"
-          [style.background-color]="step.color + '20'"
-          [style.border-color]="step.color"
-          [style.--step-color]="step.color"
-          [class.disabled]="isStepDisabled(step.id)"
-        >
-          <!-- Step Header -->
-          <div class="step-header">
-            <div class="step-icon" [style.background-color]="step.color">
-              {{ step.icon }}
-            </div>
-            <div class="step-title">
-              <input
-                type="text"
-                [value]="step.title"
-                (input)="updateStepTitle(step.id, $any($event.target).value)"
-                class="step-title-input"
-                placeholder="Step Title"
-                [disabled]="isStepDisabled(step.id)"
-              />
-            </div>
-            <div class="step-actions">
-              <button
-                *ngIf="step.canEdit"
-                class="btn-edit"
-                (click)="editWorkflowStep(step.id)"
-                title="Edit Step"
-              >
-                ✏️
-              </button>
-              <button
-                *ngIf="step.canDelete"
-                class="btn-delete"
-                (click)="deleteWorkflowStep(step.id)"
-                title="Delete Step"
-              >
-                🗑️
-              </button>
-            </div>
-          </div>
-
-          <!-- Step Content -->
-          <div class="step-content">
-            <div class="step-question">
-              <input
-                type="text"
-                [value]="step.question"
-                (input)="updateStepQuestion(step.id, $any($event.target).value)"
-                class="question-input"
-                placeholder="What question should be asked?"
-                [disabled]="isStepDisabled(step.id)"
-              />
-            </div>
-            <div class="step-answer">
-              <input
-                type="text"
-                [value]="step.answer"
-                (input)="updateStepAnswer(step.id, $any($event.target).value)"
-                class="answer-input"
-                placeholder="Current setting"
-                [disabled]="isStepDisabled(step.id)"
-              />
-            </div>
-
-            <!-- 🔀 Condition Step Configuration -->
-            <div *ngIf="step.type === 'condition'" class="condition-config">
-              <h4>🔀 إعدادات الشرط</h4>
-              <div class="condition-settings">
-                <div class="setting-group">
-                  <label>نوع الشرط:</label>
-                  <select
-                    [value]="step.conditionType || 'yes_no'"
-                    (change)="
-                      updateConditionType(step.id, $any($event.target).value)
-                    "
-                    class="condition-input"
-                    [disabled]="isStepDisabled(step.id)"
-                  >
-                    <option value="yes_no">نعم/لا</option>
-                    <option value="value_check">فحص قيمة</option>
-                    <option value="user_role">دور المستخدم</option>
-                  </select>
-                </div>
-                <div class="setting-group">
-                  <label>قيمة الشرط:</label>
-                  <input
-                    type="text"
-                    [value]="step.conditionValue || ''"
-                    (input)="
-                      updateConditionValue(step.id, $any($event.target).value)
-                    "
-                    class="condition-input"
-                    placeholder="أدخل قيمة الشرط"
-                    [disabled]="isStepDisabled(step.id)"
-                  />
-                </div>
-              </div>
-              <div class="condition-paths">
-                <div class="path-item yes-path">
-                  <span class="path-label">✅ نعم</span>
-                  <span class="path-desc">إذا تحقق الشرط</span>
-                </div>
-                <div class="path-item no-path">
-                  <span class="path-label">❌ لا</span>
-                  <span class="path-desc">إذا لم يتحقق الشرط</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 👥 User/Admin Selection - Only for task/approval steps -->
-            <div
-              *ngIf="canStepHaveAssignments(step.type)"
-              class="step-assignments"
-            >
-              <!-- Collapsible Header -->
-              <div
-                class="assignment-header"
-                (click)="toggleAssignmentSection(step.id)"
-              >
-                <h4>👥 إعدادات الخطوة</h4>
-                <span
-                  class="collapse-icon"
-                  [class.collapsed]="!isAssignmentSectionExpanded(step.id)"
-                >
-                  {{ isAssignmentSectionExpanded(step.id) ? "▼" : "▶" }}
-                </span>
-              </div>
-
-              <!-- Collapsible Content -->
-              <div
-                class="assignment-content"
-                [class.collapsed]="!isAssignmentSectionExpanded(step.id)"
-              >
-                <div class="assignment-section">
-                  <h4>👥 اختيار المستخدمين</h4>
-                  <div class="users-list">
-                    <div
-                      *ngFor="let user of demoUsers; trackBy: trackByUserId"
-                      class="user-item"
-                      [class.selected]="isUserSelected(step.id, user.id)"
-                      (click)="toggleUserSelection(step.id, user.id)"
-                    >
-                      <span class="user-name">{{ user.name }}</span>
-                      <span class="user-role">{{ user.role }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="assignment-section">
-                  <h4>👑 اختيار المديرين</h4>
-                  <div class="admins-list">
-                    <div
-                      *ngFor="let admin of demoAdmins; trackBy: trackByAdminId"
-                      class="admin-item"
-                      [class.selected]="isAdminSelected(step.id, admin.id)"
-                      (click)="toggleAdminSelection(step.id, admin.id)"
-                    >
-                      <span class="admin-name">{{ admin.name }}</span>
-                      <span class="admin-role">{{ admin.role }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 📋 Form Assignment -->
-                <div
-                  class="assignment-section"
-                  *ngIf="createdForms().length > 0"
-                >
-                  <h4>📋 اختيار النماذج</h4>
-                  <div class="forms-list">
-                    <div
-                      *ngFor="
-                        let form of createdForms();
-                        trackBy: trackByFormKey
-                      "
-                      class="form-item"
-                      [class.selected]="isFormAssigned(step.id, form.key)"
-                      (click)="toggleFormAssignment(step.id, form.key)"
-                    >
-                      <span class="form-name">{{ form.name }}</span>
-                      <span class="form-fields"
-                        >{{ form.fields?.length || 0 }} حقول</span
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 🔀 Condition Path Steps -->
-            <div
-              *ngIf="step.type === 'condition'"
-              class="condition-paths-steps"
-            >
-              <div class="path-section yes-path-section">
-                <h4>✅ مسار "نعم"</h4>
-                <div class="path-steps">
-                  <div
-                    *ngFor="
-                      let pathStep of getConditionPathSteps(step.id, 'yes')
-                    "
-                    class="path-step"
-                  >
-                    <span class="path-step-icon">{{ pathStep.icon }}</span>
-                    <span class="path-step-title">{{ pathStep.title }}</span>
-                    <span class="path-step-type">(في الـ Workflow)</span>
-                  </div>
-                  <button
-                    class="btn-add-path-step"
-                    (click)="addStepToConditionPath(step.id, 'yes', 'task')"
-                    title="إضافة خطوة في مسار نعم"
-                    [disabled]="isStepDisabled(step.id)"
-                  >
-                    ➕ إضافة خطوة
-                  </button>
-                </div>
-              </div>
-
-              <div class="path-section no-path-section">
-                <h4>❌ مسار "لا"</h4>
-                <div class="path-steps">
-                  <div
-                    *ngFor="
-                      let pathStep of getConditionPathSteps(step.id, 'no')
-                    "
-                    class="path-step"
-                  >
-                    <span class="path-step-icon">{{ pathStep.icon }}</span>
-                    <span class="path-step-title">{{ pathStep.title }}</span>
-                    <span class="path-step-type">(في الـ Workflow)</span>
-                  </div>
-                  <button
-                    class="btn-add-path-step"
-                    (click)="addStepToConditionPath(step.id, 'no', 'task')"
-                    title="إضافة خطوة في مسار لا"
-                    [disabled]="isStepDisabled(step.id)"
-                  >
-                    ➕ إضافة خطوة
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step Footer -->
-          <div class="step-footer">
-            <div class="step-save-status" *ngIf="step.isSaved">
-              <span class="saved-indicator">💾 محفوظ</span>
-              <span class="saved-time">{{ step.lastSaved }}</span>
-            </div>
-            <div class="step-actions">
-              <button
-                class="btn-save-step"
-                (click)="saveWorkflowStep(step.id)"
-                [disabled]="isStepDisabled(step.id)"
-                *ngIf="!isStepDisabled(step.id)"
-              >
-                💾 حفظ الخطوة
-              </button>
-              <button
-                class="btn-change"
-                (click)="enableStepEditing(step.id)"
-                *ngIf="isStepDisabled(step.id)"
-              >
-                ✏️ تعديل
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Step Type Selector Modal -->
-      <div *ngIf="showStepTypeSelector()" class="step-type-selector">
-        <div class="selector-content">
-          <h3>اختر نوع الخطوة الجديدة</h3>
-          <div class="step-type-options">
-            <button
-              class="step-type-option task"
-              (click)="createStepWithType('task')"
-            >
-              <span class="option-icon">💬</span>
-              <span class="option-title">Task</span>
-              <span class="option-desc">مهمة عادية</span>
-            </button>
-            <button
-              class="step-type-option approval"
-              (click)="createStepWithType('approval')"
-            >
-              <span class="option-icon">✅</span>
-              <span class="option-title">Approval</span>
-              <span class="option-desc">موافقة</span>
-            </button>
-            <button
-              class="step-type-option condition"
-              (click)="createStepWithType('condition')"
-            >
-              <span class="option-icon">🔀</span>
-              <span class="option-title">Condition</span>
-              <span class="option-desc">شرط</span>
-            </button>
-            <button
-              class="step-type-option end"
-              (click)="createStepWithType('end')"
-            >
-              <span class="option-icon">🏁</span>
-              <span class="option-title">End</span>
-              <span class="option-desc">نهاية الـ Workflow</span>
-            </button>
-          </div>
-          <button class="btn-cancel" (click)="cancelStepCreation()">
-            إلغاء
-          </button>
-        </div>
-      </div>
-
-      <!-- Removed connector lines - using fixed add button instead -->
-    </div>
-  </div>
-
-  <!-- ✅ عرض النموذج أسفل المحرر لو تم تحديد formKey -->
-  <div *ngIf="selectedFormKey() as formKey" class="form-builder">
-    <h3>📝 نموذج: {{ formKey }}</h3>
-    <p>تم تصميم النموذج بنجاح! يمكنك الآن استخدامه في الـ Workflow.</p>
-  </div>
+  <app-workflow-designer
+    [workflowSteps]="workflowSteps"
+    [demoUsers]="demoUsers"
+    [demoAdmins]="demoAdmins"
+    [createdForms]="createdForms"
+    [showStepTypeSelector]="showStepTypeSelector"
+    [showAssignmentSections]="showAssignmentSections"
+    [stepEditMode]="stepEditMode"
+    [stepDisabled]="stepDisabled"
+    (addWorkflowStep)="addWorkflowStep()"
+    (createStepWithType)="createStepWithType($event)"
+    (cancelStepCreation)="cancelStepCreation()"
+    (deleteWorkflowStep)="deleteWorkflowStep($event)"
+    (editWorkflowStep)="editWorkflowStep($event)"
+    (updateStepTitle)="updateStepTitle($event.stepId, $event.title)"
+    (updateStepQuestion)="updateStepQuestion($event.stepId, $event.question)"
+    (updateStepAnswer)="updateStepAnswer($event.stepId, $event.answer)"
+    (toggleAssignmentSection)="toggleAssignmentSection($event)"
+    (toggleUserSelection)="toggleUserSelection($event.stepId, $event.userId)"
+    (toggleAdminSelection)="toggleAdminSelection($event.stepId, $event.adminId)"
+    (toggleFormAssignment)="toggleFormAssignment($event.stepId, $event.formKey)"
+    (updateConditionType)="
+      updateConditionType($event.stepId, $event.conditionType)
+    "
+    (updateConditionValue)="
+      updateConditionValue($event.stepId, $event.conditionValue)
+    "
+    (addStepToConditionPath)="
+      addStepToConditionPath($event.stepId, $event.path, $event.stepType)
+    "
+    (saveWorkflowStep)="saveWorkflowStep($event)"
+    (enableStepEditing)="enableStepEditing($event)"
+    (nextStep)="nextStep()"
+    (prevStep)="prevStep()"
+  >
+  </app-workflow-designer>
 
   <div class="step-actions">
     <button type="button" class="btn btn-secondary" (click)="prevStep()">

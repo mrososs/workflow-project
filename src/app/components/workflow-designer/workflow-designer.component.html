@@ -1,0 +1,342 @@
+<div class="workflow-designer-container">
+  <div class="workflow-container">
+    <!-- 🎨 Custom Workflow Designer -->
+    <div class="custom-workflow-designer">
+      <!-- Fixed Add Step Button -->
+      <div class="fixed-add-step-btn">
+        <button
+          class="btn-add-step-fixed"
+          (click)="addWorkflowStep.emit()"
+          title="إضافة خطوة جديدة"
+        >
+          ➕
+        </button>
+      </div>
+
+      <!-- Workflow Steps -->
+      <div class="workflow-steps">
+        <div
+          *ngFor="
+            let step of workflowSteps();
+            let i = index;
+            trackBy: trackByStepId
+          "
+          class="workflow-step"
+          [style.background-color]="step.color + '20'"
+          [style.border-color]="step.color"
+          [style.--step-color]="step.color"
+          [class.disabled]="isStepDisabled(step.id)"
+        >
+          <!-- Step Header -->
+          <div class="step-header">
+            <div class="step-icon" [style.background-color]="step.color">
+              {{ step.icon }}
+            </div>
+            <div class="step-title">
+              <input
+                type="text"
+                [value]="step.title"
+                (input)="onUpdateStepTitle(step.id, $any($event.target).value)"
+                class="step-title-input"
+                placeholder="Step Title"
+                [disabled]="isStepDisabled(step.id)"
+              />
+            </div>
+            <div class="step-actions">
+              <button
+                *ngIf="step.canEdit"
+                class="btn-edit"
+                (click)="editWorkflowStep.emit(step.id)"
+                title="Edit Step"
+              >
+                ✏️
+              </button>
+              <button
+                *ngIf="step.canDelete"
+                class="btn-delete"
+                (click)="deleteWorkflowStep.emit(step.id)"
+                title="Delete Step"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+
+          <!-- Step Content -->
+          <div class="step-content">
+            <div class="step-question">
+              <input
+                type="text"
+                [value]="step.question"
+                (input)="
+                  onUpdateStepQuestion(step.id, $any($event.target).value)
+                "
+                class="question-input"
+                placeholder="What question should be asked?"
+                [disabled]="isStepDisabled(step.id)"
+              />
+            </div>
+            <div class="step-answer">
+              <input
+                type="text"
+                [value]="step.answer"
+                (input)="onUpdateStepAnswer(step.id, $any($event.target).value)"
+                class="answer-input"
+                placeholder="Current setting"
+                [disabled]="isStepDisabled(step.id)"
+              />
+            </div>
+
+            <!-- 🔀 Condition Step Configuration -->
+            <div *ngIf="step.type === 'condition'" class="condition-config">
+              <h4>🔀 إعدادات الشرط</h4>
+              <div class="condition-settings">
+                <div class="setting-group">
+                  <label>نوع الشرط:</label>
+                  <select
+                    [value]="step.conditionType || 'yes_no'"
+                    (change)="
+                      onUpdateConditionType(step.id, $any($event.target).value)
+                    "
+                    class="condition-input"
+                    [disabled]="isStepDisabled(step.id)"
+                  >
+                    <option value="yes_no">نعم/لا</option>
+                    <option value="value_check">فحص قيمة</option>
+                    <option value="user_role">دور المستخدم</option>
+                  </select>
+                </div>
+                <div class="setting-group">
+                  <label>قيمة الشرط:</label>
+                  <input
+                    type="text"
+                    [value]="step.conditionValue || ''"
+                    (input)="
+                      onUpdateConditionValue(step.id, $any($event.target).value)
+                    "
+                    class="condition-input"
+                    placeholder="أدخل قيمة الشرط"
+                    [disabled]="isStepDisabled(step.id)"
+                  />
+                </div>
+              </div>
+              <div class="condition-paths">
+                <div class="path-item yes-path">
+                  <span class="path-label">✅ نعم</span>
+                  <span class="path-desc">إذا تحقق الشرط</span>
+                </div>
+                <div class="path-item no-path">
+                  <span class="path-label">❌ لا</span>
+                  <span class="path-desc">إذا لم يتحقق الشرط</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 👥 User/Admin Selection - Only for task/approval steps -->
+            <div
+              *ngIf="canStepHaveAssignments(step.type)"
+              class="step-assignments"
+            >
+              <!-- Collapsible Header -->
+              <div
+                class="assignment-header"
+                (click)="toggleAssignmentSection.emit(step.id)"
+              >
+                <h4>👥 إعدادات الخطوة</h4>
+                <span
+                  class="collapse-icon"
+                  [class.collapsed]="!isAssignmentSectionExpanded(step.id)"
+                >
+                  {{ isAssignmentSectionExpanded(step.id) ? "▼" : "▶" }}
+                </span>
+              </div>
+
+              <!-- Collapsible Content -->
+              <div
+                class="assignment-content"
+                [class.collapsed]="!isAssignmentSectionExpanded(step.id)"
+              >
+                <div class="assignment-section">
+                  <h4>👥 اختيار المستخدمين</h4>
+                  <div class="users-list">
+                    <div
+                      *ngFor="let user of demoUsers; trackBy: trackByUserId"
+                      class="user-item"
+                      [class.selected]="isUserSelected(step.id, user.id)"
+                      (click)="onToggleUserSelection(step.id, user.id)"
+                    >
+                      <span class="user-name">{{ user.name }}</span>
+                      <span class="user-role">{{ user.role }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="assignment-section">
+                  <h4>👑 اختيار المديرين</h4>
+                  <div class="admins-list">
+                    <div
+                      *ngFor="let admin of demoAdmins; trackBy: trackByAdminId"
+                      class="admin-item"
+                      [class.selected]="isAdminSelected(step.id, admin.id)"
+                      (click)="onToggleAdminSelection(step.id, admin.id)"
+                    >
+                      <span class="admin-name">{{ admin.name }}</span>
+                      <span class="admin-role">{{ admin.role }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 📋 Form Assignment -->
+                <div
+                  class="assignment-section"
+                  *ngIf="createdForms().length > 0"
+                >
+                  <h4>📋 اختيار النماذج</h4>
+                  <div class="forms-list">
+                    <div
+                      *ngFor="
+                        let form of createdForms();
+                        trackBy: trackByFormKey
+                      "
+                      class="form-item"
+                      [class.selected]="isFormAssigned(step.id, form.key)"
+                      (click)="onToggleFormAssignment(step.id, form.key)"
+                    >
+                      <span class="form-name">{{ form.name }}</span>
+                      <span class="form-fields"
+                        >{{ form.fields.length || 0 }} حقول</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 🔀 Condition Path Steps -->
+            <div
+              *ngIf="step.type === 'condition'"
+              class="condition-paths-steps"
+            >
+              <div class="path-section yes-path-section">
+                <h4>✅ مسار "نعم"</h4>
+                <div class="path-steps">
+                  <div
+                    *ngFor="
+                      let pathStep of getConditionPathSteps(step.id, 'yes')
+                    "
+                    class="path-step"
+                  >
+                    <span class="path-step-icon">{{ pathStep.icon }}</span>
+                    <span class="path-step-title">{{ pathStep.title }}</span>
+                    <span class="path-step-type">(في الـ Workflow)</span>
+                  </div>
+                  <button
+                    class="btn-add-path-step"
+                    (click)="onAddStepToConditionPath(step.id, 'yes', 'task')"
+                    title="إضافة خطوة في مسار نعم"
+                    [disabled]="isStepDisabled(step.id)"
+                  >
+                    ➕ إضافة خطوة
+                  </button>
+                </div>
+              </div>
+
+              <div class="path-section no-path-section">
+                <h4>❌ مسار "لا"</h4>
+                <div class="path-steps">
+                  <div
+                    *ngFor="
+                      let pathStep of getConditionPathSteps(step.id, 'no')
+                    "
+                    class="path-step"
+                  >
+                    <span class="path-step-icon">{{ pathStep.icon }}</span>
+                    <span class="path-step-title">{{ pathStep.title }}</span>
+                    <span class="path-step-type">(في الـ Workflow)</span>
+                  </div>
+                  <button
+                    class="btn-add-path-step"
+                    (click)="onAddStepToConditionPath(step.id, 'no', 'task')"
+                    title="إضافة خطوة في مسار لا"
+                    [disabled]="isStepDisabled(step.id)"
+                  >
+                    ➕ إضافة خطوة
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step Footer -->
+          <div class="step-footer">
+            <div class="step-save-status" *ngIf="step.isSaved">
+              <span class="saved-indicator">💾 محفوظ</span>
+              <span class="saved-time">{{ step.lastSaved }}</span>
+            </div>
+            <div class="step-actions">
+              <button
+                class="btn-save-step"
+                (click)="saveWorkflowStep.emit(step.id)"
+                [disabled]="isStepDisabled(step.id)"
+                *ngIf="!isStepDisabled(step.id)"
+              >
+                💾 حفظ الخطوة
+              </button>
+              <button
+                class="btn-change"
+                (click)="enableStepEditing.emit(step.id)"
+                *ngIf="isStepDisabled(step.id)"
+              >
+                ✏️ تعديل
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Type Selector Modal -->
+      <div *ngIf="showStepTypeSelector()" class="step-type-selector">
+        <div class="selector-content">
+          <h3>اختر نوع الخطوة الجديدة</h3>
+          <div class="step-type-options">
+            <button
+              class="step-type-option task"
+              (click)="createStepWithType.emit('task')"
+            >
+              <span class="option-icon">💬</span>
+              <span class="option-title">Task</span>
+              <span class="option-desc">مهمة عادية</span>
+            </button>
+            <button
+              class="step-type-option approval"
+              (click)="createStepWithType.emit('approval')"
+            >
+              <span class="option-icon">✅</span>
+              <span class="option-title">Approval</span>
+              <span class="option-desc">موافقة</span>
+            </button>
+            <button
+              class="step-type-option condition"
+              (click)="createStepWithType.emit('condition')"
+            >
+              <span class="option-icon">🔀</span>
+              <span class="option-title">Condition</span>
+              <span class="option-desc">شرط</span>
+            </button>
+            <button
+              class="step-type-option end"
+              (click)="createStepWithType.emit('end')"
+            >
+              <span class="option-icon">🏁</span>
+              <span class="option-title">End</span>
+              <span class="option-desc">نهاية الـ Workflow</span>
+            </button>
+          </div>
+          <button class="btn-cancel" (click)="cancelStepCreation.emit()">
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
