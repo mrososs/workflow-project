@@ -1,0 +1,67 @@
+{
+  "hash": "9b3fe6ff",
+  "configHash": "bb41811d",
+  "lockfileHash": "84ae5c77",
+  "browserHash": "5f6739a4",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "a49c3fb9",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "9db30d3f",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "d1018371",
+      "needsInterop": false
+    },
+    "@optimajet/workflow-designer-angular": {
+      "src": "../../../../../../node_modules/@optimajet/workflow-designer-angular/fesm2022/optimajet-workflow-designer-angular.mjs",
+      "file": "@optimajet_workflow-designer-angular.js",
+      "fileHash": "24b17445",
+      "needsInterop": false
+    },
+    "@ngx-formly/core": {
+      "src": "../../../../../../node_modules/@ngx-formly/core/fesm2022/ngx-formly-core.mjs",
+      "file": "@ngx-formly_core.js",
+      "fileHash": "7da18dd4",
+      "needsInterop": false
+    },
+    "@ngx-formly/bootstrap": {
+      "src": "../../../../../../node_modules/@ngx-formly/bootstrap/fesm2022/ngx-formly-bootstrap.mjs",
+      "file": "@ngx-formly_bootstrap.js",
+      "fileHash": "65514018",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "9d0cda16",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-5FIQ7FPD": {
+      "file": "chunk-5FIQ7FPD.js"
+    },
+    "chunk-FJGCOJIB": {
+      "file": "chunk-FJGCOJIB.js"
+    },
+    "chunk-C7CNYMU2": {
+      "file": "chunk-C7CNYMU2.js"
+    },
+    "chunk-FPU3WDBL": {
+      "file": "chunk-FPU3WDBL.js"
+    },
+    "chunk-ZMUBXOHR": {
+      "file": "chunk-ZMUBXOHR.js"
+    }
+  }
+}

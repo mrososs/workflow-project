@@ -604,7 +604,7 @@
   "Elements": {
     "Activities": "Activities",
     "Templates": "Templates",
-    "BasicActivity": "Basic Activity",
+    "osos": "osos Activity",
     "BasicActivityDesc": "It determines a state and the order, in which Actions are executed in your process.",
     "InlineHeader": "Inline",
     "InitialActivity": "Initial Activity",

@@ -30,6 +30,8 @@
     "@angular/platform-browser": "^19.2.4",
     "@angular/platform-browser-dynamic": "^19.2.4",
     "@angular/router": "^19.2.4",
+    "@ngx-formly/bootstrap": "^7.0.0",
+    "@ngx-formly/core": "^7.0.0",
     "@optimajet/workflow-designer": "^17.2.0",
     "@optimajet/workflow-designer-angular": "^17.2.0",
     "rxjs": "~6.6.0",

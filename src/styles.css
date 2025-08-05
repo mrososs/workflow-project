@@ -1,1 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
+.workflow-designer {
+  height: 80vh;
+  display: block;
+}
+
+formly-form {
+  padding: 1rem;
+  background: #f9f9f9;
+  border: 1px solid #ccc;
+  margin-top: 1rem;
+}
+
+/* إخفاء شريط الأدوات المحدد في الصورة */
