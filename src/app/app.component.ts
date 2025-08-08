@@ -282,9 +282,14 @@ export class AppComponent {
   saveCurrentForm() {
     if (!this.currentFormKey()) return;
 
+    // Find the existing form to preserve its name
+    const existingForm = this.createdForms().find(
+      (f) => f.key === this.currentFormKey()
+    );
+
     const currentForm = {
       key: this.currentFormKey(),
-      name: `Form ${this.currentFormKey()}`,
+      name: existingForm?.name || `Form ${this.currentFormKey()}`,
       fields: [...this.formBuilderFields()],
       model: { ...this.formBuilderModel() },
     };
@@ -337,12 +342,16 @@ export class AppComponent {
     this.showFormNameEditor.set(true);
   }
 
-  saveFormName(newName: string) {
-    if (newName.trim()) {
+  saveFormName(data: { formKey: string; newName: string }) {
+    console.log('Saving form name:', data);
+    if (data.newName.trim()) {
       this.createdForms.update((forms) => {
-        const form = forms.find((f) => f.key === this.editingFormName());
+        const form = forms.find((f) => f.key === data.formKey);
         if (form) {
-          form.name = newName.trim();
+          form.name = data.newName.trim();
+          console.log('Form name updated:', form.name);
+        } else {
+          console.log('Form not found with key:', data.formKey);
         }
         return forms;
       });
@@ -699,6 +708,7 @@ export class AppComponent {
   }
 
   saveWorkflowStep(stepId: string) {
+    console.log('Saving workflow step:', stepId);
     if (this.currentFormKey()) {
       this.saveCurrentForm();
     }
@@ -708,13 +718,16 @@ export class AppComponent {
       if (step) {
         step.isSaved = true;
         step.lastSaved = new Date().toLocaleTimeString();
+        console.log('Step saved:', step);
       }
       return steps;
     });
 
     this.stepDisabled.update((disabled) => {
-      disabled[stepId] = true;
-      return disabled;
+      const newDisabled = { ...disabled };
+      newDisabled[stepId] = true;
+      console.log('Step disabled state:', newDisabled);
+      return newDisabled;
     });
 
     alert(
@@ -725,9 +738,14 @@ export class AppComponent {
   }
 
   enableStepEditing(stepId: string) {
+    console.log('Enabling step editing for:', stepId);
+
+    // Force a new object to ensure signal reactivity
     this.stepDisabled.update((disabled) => {
-      disabled[stepId] = false;
-      return disabled;
+      const newDisabled = { ...disabled };
+      newDisabled[stepId] = false;
+      console.log('Step disabled state updated:', newDisabled);
+      return newDisabled;
     });
 
     this.workflowSteps.update((steps) => {
@@ -735,6 +753,7 @@ export class AppComponent {
       if (step) {
         step.isSaved = false;
         step.lastSaved = null;
+        console.log('Step editing enabled:', step);
       }
       return steps;
     });

@@ -277,14 +277,13 @@
               <button
                 class="btn-save-step"
                 (click)="saveWorkflowStep.emit(step.id)"
-                [disabled]="isStepDisabled(step.id)"
                 *ngIf="!isStepDisabled(step.id)"
               >
                 💾 حفظ الخطوة
               </button>
               <button
                 class="btn-change"
-                (click)="enableStepEditing.emit(step.id)"
+                (click)="onEnableStepEditing(step.id)"
                 *ngIf="isStepDisabled(step.id)"
               >
                 ✏️ تعديل

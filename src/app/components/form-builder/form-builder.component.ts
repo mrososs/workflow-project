@@ -37,7 +37,10 @@ export class FormBuilderComponent {
   @Output() saveForm = new EventEmitter<void>();
   @Output() saveFormAsJSON = new EventEmitter<void>();
   @Output() startFormNameEdit = new EventEmitter<string>();
-  @Output() saveFormName = new EventEmitter<string>();
+  @Output() saveFormName = new EventEmitter<{
+    formKey: string;
+    newName: string;
+  }>();
   @Output() cancelFormNameEdit = new EventEmitter<void>();
   @Output() addFormField = new EventEmitter<string>();
   @Output() removeFormField = new EventEmitter<number>();

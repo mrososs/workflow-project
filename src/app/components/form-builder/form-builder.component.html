@@ -20,8 +20,18 @@
             <input
               type="text"
               [value]="form.name"
-              (blur)="saveFormName.emit($any($event.target).value)"
-              (keyup.enter)="saveFormName.emit($any($event.target).value)"
+              (blur)="
+                saveFormName.emit({
+                  formKey: form.key,
+                  newName: $any($event.target).value
+                })
+              "
+              (keyup.enter)="
+                saveFormName.emit({
+                  formKey: form.key,
+                  newName: $any($event.target).value
+                })
+              "
               (keyup.escape)="cancelFormNameEdit.emit()"
               class="form-name-input"
               placeholder="اسم النموذج"

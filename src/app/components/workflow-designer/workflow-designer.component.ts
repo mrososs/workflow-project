@@ -127,7 +127,9 @@ export class WorkflowDesignerComponent {
   }
 
   isStepDisabled(stepId: string): boolean {
-    return this.stepDisabled()[stepId] || false;
+    const isDisabled = this.stepDisabled()[stepId] || false;
+    console.log(`Step ${stepId} disabled state:`, isDisabled);
+    return isDisabled;
   }
 
   isUserSelected(stepId: string, userId: string): boolean {
@@ -191,5 +193,10 @@ export class WorkflowDesignerComponent {
     stepType: string
   ) {
     this.addStepToConditionPath.emit({ stepId, path, stepType });
+  }
+
+  onEnableStepEditing(stepId: string) {
+    console.log('Edit button clicked for step:', stepId);
+    this.enableStepEditing.emit(stepId);
   }
 }
