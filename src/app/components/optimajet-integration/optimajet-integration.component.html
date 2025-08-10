@@ -1,0 +1,297 @@
+<div class="optimajet-integration-container">
+  <!-- 🔧 API Configuration Section -->
+  <div class="config-section">
+    <h3>🔧 Optimajet API Configuration</h3>
+
+    <div class="config-form">
+      <div class="form-group">
+        <label for="apiUrl">API URL:</label>
+        <input
+          type="url"
+          id="apiUrl"
+          [value]="apiUrl()"
+          (input)="apiUrl.set($any($event.target).value)"
+          placeholder="https://your-optimajet-api.com/api"
+          class="form-input"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="apiToken">API Token:</label>
+        <input
+          type="password"
+          id="apiToken"
+          [value]="apiToken()"
+          (input)="apiToken.set($any($event.target).value)"
+          placeholder="YOUR_API_TOKEN"
+          class="form-input"
+        />
+      </div>
+
+      <div class="config-actions">
+        <button
+          type="button"
+          class="btn-configure"
+          (click)="configureApi()"
+          [disabled]="!apiUrl() || !apiToken()"
+        >
+          ⚙️ Configure API
+        </button>
+
+        <button
+          type="button"
+          class="btn-test"
+          (click)="testConnection()"
+          [disabled]="!isConfigured()"
+        >
+          🔍 Test Connection
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📊 Status Section -->
+  <div class="status-section" *ngIf="statusMessage()">
+    <div class="status-message" [class.error]="isError()">
+      <span class="status-icon">
+        {{ isError() ? "❌" : "✅" }}
+      </span>
+      <span class="status-text">{{ statusMessage() }}</span>
+      <button
+        type="button"
+        class="btn-clear-status"
+        (click)="clearStatus()"
+        title="Clear status"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- 📤 Export/Save Section -->
+  <div class="export-section">
+    <h3>📤 Export & Save</h3>
+
+    <div class="export-actions">
+      <div class="form-group">
+        <label for="exportFormat">Export Format:</label>
+        <select
+          id="exportFormat"
+          [value]="exportFormat()"
+          (change)="exportFormat.set($any($event.target).value)"
+          class="form-select"
+        >
+          <option value="bpmn">BPMN XML</option>
+          <option value="json">JSON</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-export" (click)="exportWorkflowData()">
+        📄 Export Workflow
+      </button>
+
+      <button
+        type="button"
+        class="btn-save"
+        (click)="saveWorkflowToOptimajet()"
+        [disabled]="!isConfigured() || isLoading()"
+      >
+        💾 Save to Optimajet
+      </button>
+
+      <button
+        type="button"
+        class="btn-update"
+        (click)="updateWorkflowInOptimajet()"
+        [disabled]="!isConfigured() || isLoading()"
+      >
+        🔄 Update in Optimajet
+      </button>
+    </div>
+  </div>
+
+  <!-- 📥 Import Section -->
+  <div class="import-section">
+    <h3>📥 Import from Optimajet</h3>
+
+    <div class="import-form">
+      <div class="form-group">
+        <label for="importSchemeCode">Scheme Code:</label>
+        <input
+          type="text"
+          id="importSchemeCode"
+          [value]="importSchemeCode()"
+          (input)="importSchemeCode.set($any($event.target).value)"
+          placeholder="Enter scheme code to import"
+          class="form-input"
+        />
+      </div>
+
+      <div class="import-actions">
+        <button
+          type="button"
+          class="btn-check"
+          (click)="checkSchemeExists()"
+          [disabled]="!importSchemeCode() || !isConfigured()"
+        >
+          🔍 Check Existence
+        </button>
+
+        <button
+          type="button"
+          class="btn-import"
+          (click)="importWorkflowFromOptimajet()"
+          [disabled]="!importSchemeCode() || !isConfigured() || isLoading()"
+        >
+          📥 Import Workflow
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🚀 Process Management Section -->
+  <div class="process-section">
+    <h3>🚀 Process Management</h3>
+
+    <div class="process-actions">
+      <button
+        type="button"
+        class="btn-start-process"
+        (click)="startWorkflowProcess()"
+        [disabled]="!isConfigured() || isLoading()"
+      >
+        🚀 Start Process
+      </button>
+
+      <button
+        type="button"
+        class="btn-load-processes"
+        (click)="loadWorkflowProcesses()"
+        [disabled]="!isConfigured() || isLoading()"
+      >
+        📋 Load Processes
+      </button>
+    </div>
+
+    <!-- 📋 Processes List -->
+    <div class="processes-list" *ngIf="processes().length > 0">
+      <h4>📋 Active Processes</h4>
+
+      <div
+        *ngFor="let process of processes(); trackBy: trackByProcessId"
+        class="process-item"
+        [class.selected]="selectedProcess()?.id === process.id"
+        (click)="selectProcess(process)"
+      >
+        <div class="process-info">
+          <div class="process-id">ID: {{ process.id }}</div>
+          <div class="process-status">Status: {{ process.status }}</div>
+          <div class="process-created">
+            Created: {{ process.created | date : "short" }}
+          </div>
+          <div class="process-activity">
+            Last Activity: {{ process.lastActivity | date : "short" }}
+          </div>
+        </div>
+
+        <div class="process-actions">
+          <button
+            type="button"
+            class="btn-execute"
+            (click)="executeCommand(process.id, 'Approve')"
+            title="Approve process"
+          >
+            ✅ Approve
+          </button>
+
+          <button
+            type="button"
+            class="btn-execute"
+            (click)="executeCommand(process.id, 'Reject')"
+            title="Reject process"
+          >
+            ❌ Reject
+          </button>
+
+          <button
+            type="button"
+            class="btn-execute"
+            (click)="executeCommand(process.id, 'Complete')"
+            title="Complete process"
+          >
+            🏁 Complete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📊 Selected Process Details -->
+    <div class="process-details" *ngIf="selectedProcess()">
+      <h4>📊 Process Details</h4>
+
+      <div class="detail-item">
+        <strong>Process ID:</strong> {{ selectedProcess()?.id }}
+      </div>
+
+      <div class="detail-item">
+        <strong>Scheme Code:</strong> {{ selectedProcess()?.schemeCode }}
+      </div>
+
+      <div class="detail-item">
+        <strong>Status:</strong>
+        <span
+          class="status-badge"
+          [class]="'status-' + selectedProcess()?.status"
+        >
+          {{ selectedProcess()?.status }}
+        </span>
+      </div>
+
+      <div class="detail-item">
+        <strong>Created:</strong>
+        {{ selectedProcess()?.created | date : "full" }}
+      </div>
+
+      <div class="detail-item">
+        <strong>Last Activity:</strong>
+        {{ selectedProcess()?.lastActivity | date : "full" }}
+      </div>
+
+      <div class="detail-item" *ngIf="selectedProcess()?.parameters">
+        <strong>Parameters:</strong>
+        <pre class="parameters-json">{{
+          selectedProcess()?.parameters | json
+        }}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🗑️ Delete Section -->
+  <div class="delete-section">
+    <h3>🗑️ Delete Workflow</h3>
+
+    <div class="delete-warning">
+      <p>
+        ⚠️ This action cannot be undone. The workflow scheme will be permanently
+        deleted from Optimajet.
+      </p>
+
+      <button
+        type="button"
+        class="btn-delete"
+        (click)="deleteWorkflowScheme()"
+        [disabled]="!isConfigured() || isLoading()"
+      >
+        🗑️ Delete Workflow Scheme
+      </button>
+    </div>
+  </div>
+
+  <!-- 🔄 Loading Indicator -->
+  <div class="loading-overlay" *ngIf="isLoading()">
+    <div class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Processing...</p>
+    </div>
+  </div>
+</div>

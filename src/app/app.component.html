@@ -204,12 +204,32 @@
     </div>
   </div>
 
+  <!-- 🔄 Optimajet Integration -->
+  <div class="optimajet-section">
+    <h3>🔄 Optimajet Integration</h3>
+    <p>Integrate your workflow with Optimajet Workflow Engine</p>
+
+    <app-optimajet-integration
+      [workflowData]="getWorkflowDataForOptimajet()"
+      (workflowSaved)="saveWorkflow()"
+      (workflowImported)="importWorkflowFromOptimajet($event.schemeCode)"
+    >
+    </app-optimajet-integration>
+  </div>
+
   <div class="step-actions">
     <button type="button" class="btn btn-secondary" (click)="prevStep()">
       ← السابق
     </button>
     <button type="button" class="btn btn-success" (click)="saveWorkflow()">
       💾 حفظ ونشر الـ Workflow
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="saveWorkflowToOptimajet()"
+    >
+      🚀 حفظ في Optimajet
     </button>
   </div>
 </div>

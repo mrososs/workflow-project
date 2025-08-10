@@ -1,4 +1,8 @@
 import { Component, ViewChild, signal } from '@angular/core';
+import {
+  OptimajetApiService,
+  WorkflowIntegrationData,
+} from './services/optimajet-api.service';
 // @ts-ignore
 import el from './localization/el.json';
 // @ts-ignore
@@ -14,6 +18,8 @@ el.elementUILocalization = elElementUILocalization;
 })
 export class AppComponent {
   @ViewChild('workflowDesigner') workflowDesigner: any;
+
+  constructor(private optimajetService: OptimajetApiService) {}
 
   // 🎯 متغيرات نظام الخطوات
   currentStep = signal<number>(1);
@@ -840,5 +846,75 @@ export class AppComponent {
     alert('تم حفظ الـ Workflow بنجاح! 🎉');
     this.markStepAsCompleted(3);
     this.nextStep();
+  }
+
+  // 🔄 Get workflow data for Optimajet integration
+  getWorkflowDataForOptimajet(): WorkflowIntegrationData {
+    return {
+      workflowTitle: this.workflowTitle(),
+      workflowDescription: this.workflowDescription(),
+      workflowCategory: this.workflowCategory(),
+      workflowSteps: this.workflowSteps(),
+      createdForms: this.createdForms(),
+      schemeCode: this.schemeCode,
+    };
+  }
+
+  // 📤 Save workflow to Optimajet
+  saveWorkflowToOptimajet() {
+    const workflowData = this.getWorkflowDataForOptimajet();
+
+    this.optimajetService.saveWorkflowScheme(workflowData).subscribe({
+      next: (scheme) => {
+        console.log('✅ Workflow saved to Optimajet:', scheme);
+        alert(
+          `✅ Workflow saved to Optimajet successfully!\nScheme Code: ${scheme.code}`
+        );
+      },
+      error: (error) => {
+        console.error('❌ Failed to save workflow to Optimajet:', error);
+        alert(`❌ Failed to save workflow to Optimajet: ${error.message}`);
+      },
+    });
+  }
+
+  // 📥 Import workflow from Optimajet
+  importWorkflowFromOptimajet(schemeCode: string) {
+    this.optimajetService.importWorkflowFromOptimajet(schemeCode).subscribe({
+      next: (importedWorkflow) => {
+        // Update local workflow data with imported data
+        this.workflowTitle.set(importedWorkflow.workflowTitle);
+        this.workflowDescription.set(importedWorkflow.workflowDescription);
+        this.workflowCategory.set(importedWorkflow.workflowCategory);
+        this.workflowSteps.set(importedWorkflow.workflowSteps);
+        this.createdForms.set(importedWorkflow.createdForms);
+        this.schemeCode = importedWorkflow.schemeCode;
+
+        console.log('✅ Workflow imported from Optimajet:', importedWorkflow);
+        alert('✅ Workflow imported from Optimajet successfully!');
+      },
+      error: (error) => {
+        console.error('❌ Failed to import workflow from Optimajet:', error);
+        alert(`❌ Failed to import workflow from Optimajet: ${error.message}`);
+      },
+    });
+  }
+
+  // 🚀 Start workflow process in Optimajet
+  startWorkflowProcess(parameters?: any) {
+    this.optimajetService
+      .startWorkflowProcess(this.schemeCode, parameters)
+      .subscribe({
+        next: (process) => {
+          console.log('✅ Workflow process started:', process);
+          alert(
+            `✅ Workflow process started successfully!\nProcess ID: ${process.id}`
+          );
+        },
+        error: (error) => {
+          console.error('❌ Failed to start workflow process:', error);
+          alert(`❌ Failed to start workflow process: ${error.message}`);
+        },
+      });
   }
 }

@@ -7,15 +7,15 @@ import {
   UntypedFormControl,
   UntypedFormGroup,
   Validators
-} from "./chunk-FJGCOJIB.js";
+} from "./chunk-DGTZJDLR.js";
 import {
   DomSanitizer
-} from "./chunk-C7CNYMU2.js";
+} from "./chunk-5SLYI4AT.js";
 import {
   AsyncPipe,
   CommonModule,
   DOCUMENT
-} from "./chunk-FPU3WDBL.js";
+} from "./chunk-Z4D5EX5V.js";
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -33,33 +33,16 @@ import {
   NgModule,
   NgZone,
   NoopNgZone,
-  Observable,
   Optional,
   Output,
   Renderer2,
-  Subject,
   TemplateRef,
   Type,
   VERSION,
   ViewChild,
   ViewChildren,
   ViewContainerRef,
-  __objRest,
-  __restKey,
-  __spreadProps,
-  __spreadValues,
-  debounceTime,
-  distinctUntilChanged,
-  filter,
-  isObservable,
-  map,
-  merge,
-  of,
   setClassMetadata,
-  startWith,
-  switchMap,
-  take,
-  tap,
   ɵɵInheritDefinitionFeature,
   ɵɵNgOnChangesFeature,
   ɵɵProvidersFeature,
@@ -91,7 +74,30 @@ import {
   ɵɵtext,
   ɵɵtextInterpolate,
   ɵɵviewQuery
-} from "./chunk-ZMUBXOHR.js";
+} from "./chunk-LKG6XVES.js";
+import {
+  isObservable
+} from "./chunk-YM3EDYCE.js";
+import {
+  debounceTime,
+  distinctUntilChanged,
+  startWith,
+  switchMap,
+  take,
+  tap
+} from "./chunk-HDO7VG7D.js";
+import {
+  Observable,
+  Subject,
+  __objRest,
+  __restKey,
+  __spreadProps,
+  __spreadValues,
+  filter,
+  map,
+  merge,
+  of
+} from "./chunk-NQZCGLCJ.js";
 
 // node_modules/@ngx-formly/core/fesm2022/ngx-formly-core.mjs
 var _c0 = ["container"];
@@ -3139,4 +3145,4 @@ export {
   FieldWrapper,
   FormlyModule
 };
-//# sourceMappingURL=chunk-5FIQ7FPD.js.map
+//# sourceMappingURL=chunk-GIWAZTIU.js.map

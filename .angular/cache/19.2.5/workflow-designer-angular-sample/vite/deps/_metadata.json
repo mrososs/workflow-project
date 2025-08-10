@@ -1,67 +1,97 @@
 {
-  "hash": "9b3fe6ff",
-  "configHash": "bb41811d",
+  "hash": "71aa0648",
+  "configHash": "0f0f4602",
   "lockfileHash": "84ae5c77",
-  "browserHash": "5f6739a4",
+  "browserHash": "cab47e8e",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "a49c3fb9",
+      "fileHash": "9444c8d4",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "9db30d3f",
+      "fileHash": "76c4f777",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "d1018371",
+      "fileHash": "b20e028c",
       "needsInterop": false
     },
     "@optimajet/workflow-designer-angular": {
       "src": "../../../../../../node_modules/@optimajet/workflow-designer-angular/fesm2022/optimajet-workflow-designer-angular.mjs",
       "file": "@optimajet_workflow-designer-angular.js",
-      "fileHash": "24b17445",
+      "fileHash": "c4faa4a4",
       "needsInterop": false
     },
     "@ngx-formly/core": {
       "src": "../../../../../../node_modules/@ngx-formly/core/fesm2022/ngx-formly-core.mjs",
       "file": "@ngx-formly_core.js",
-      "fileHash": "7da18dd4",
+      "fileHash": "512f6198",
       "needsInterop": false
     },
     "@ngx-formly/bootstrap": {
       "src": "../../../../../../node_modules/@ngx-formly/bootstrap/fesm2022/ngx-formly-bootstrap.mjs",
       "file": "@ngx-formly_bootstrap.js",
-      "fileHash": "65514018",
+      "fileHash": "f4583223",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "9d0cda16",
+      "fileHash": "a7b1765d",
+      "needsInterop": false
+    },
+    "@angular/common/http": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "51f34c71",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/_esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "6482dabf",
+      "needsInterop": false
+    },
+    "rxjs/operators": {
+      "src": "../../../../../../node_modules/rxjs/_esm5/operators/index.js",
+      "file": "rxjs_operators.js",
+      "fileHash": "5a0e1941",
       "needsInterop": false
     }
   },
   "chunks": {
-    "chunk-5FIQ7FPD": {
-      "file": "chunk-5FIQ7FPD.js"
+    "chunk-GIWAZTIU": {
+      "file": "chunk-GIWAZTIU.js"
     },
-    "chunk-FJGCOJIB": {
-      "file": "chunk-FJGCOJIB.js"
+    "chunk-DGTZJDLR": {
+      "file": "chunk-DGTZJDLR.js"
     },
-    "chunk-C7CNYMU2": {
-      "file": "chunk-C7CNYMU2.js"
+    "chunk-5SLYI4AT": {
+      "file": "chunk-5SLYI4AT.js"
     },
-    "chunk-FPU3WDBL": {
-      "file": "chunk-FPU3WDBL.js"
+    "chunk-B2GNY6H6": {
+      "file": "chunk-B2GNY6H6.js"
     },
-    "chunk-ZMUBXOHR": {
-      "file": "chunk-ZMUBXOHR.js"
+    "chunk-Z4D5EX5V": {
+      "file": "chunk-Z4D5EX5V.js"
+    },
+    "chunk-LKG6XVES": {
+      "file": "chunk-LKG6XVES.js"
+    },
+    "chunk-YM3EDYCE": {
+      "file": "chunk-YM3EDYCE.js"
+    },
+    "chunk-HDO7VG7D": {
+      "file": "chunk-HDO7VG7D.js"
+    },
+    "chunk-NQZCGLCJ": {
+      "file": "chunk-NQZCGLCJ.js"
     }
   }
 }

@@ -4,7 +4,7 @@ import {
   FormlyModule,
   LegacyFormlyAttributes,
   LegacyFormlyValidationMessage
-} from "./chunk-5FIQ7FPD.js";
+} from "./chunk-GIWAZTIU.js";
 import {
   CheckboxControlValueAccessor,
   DefaultValueAccessor,
@@ -18,8 +18,9 @@ import {
   SelectMultipleControlValueAccessor,
   UntypedFormControl,
   ɵNgSelectMultipleOption
-} from "./chunk-FJGCOJIB.js";
-import "./chunk-C7CNYMU2.js";
+} from "./chunk-DGTZJDLR.js";
+import "./chunk-5SLYI4AT.js";
+import "./chunk-B2GNY6H6.js";
 import {
   AsyncPipe,
   CommonModule,
@@ -27,25 +28,18 @@ import {
   NgForOf,
   NgIf,
   NgTemplateOutlet
-} from "./chunk-FPU3WDBL.js";
+} from "./chunk-Z4D5EX5V.js";
 import {
-  BehaviorSubject,
   ChangeDetectionStrategy,
   Component,
   Directive,
   NgModule,
-  Observable,
   Optional,
   Pipe,
   ViewChild,
   ViewContainerRef,
   ViewEncapsulation,
-  __spreadProps,
-  __spreadValues,
-  filter,
-  map,
   setClassMetadata,
-  tap,
   ɵɵInheritDefinitionFeature,
   ɵɵadvance,
   ɵɵattribute,
@@ -84,7 +78,19 @@ import {
   ɵɵtextInterpolate,
   ɵɵtextInterpolate1,
   ɵɵviewQuery
-} from "./chunk-ZMUBXOHR.js";
+} from "./chunk-LKG6XVES.js";
+import "./chunk-YM3EDYCE.js";
+import {
+  tap
+} from "./chunk-HDO7VG7D.js";
+import {
+  BehaviorSubject,
+  Observable,
+  __spreadProps,
+  __spreadValues,
+  filter,
+  map
+} from "./chunk-NQZCGLCJ.js";
 
 // node_modules/@ngx-formly/bootstrap/fesm2022/ngx-formly-bootstrap-form-field.mjs
 function FormlyWrapperFormField_ng_template_0_label_0_span_2_Template(rf, ctx) {

@@ -24,11 +24,15 @@ import {
   provideFormlyConfig,
   provideFormlyCore,
   reverseDeepMerge
-} from "./chunk-5FIQ7FPD.js";
-import "./chunk-FJGCOJIB.js";
-import "./chunk-C7CNYMU2.js";
-import "./chunk-FPU3WDBL.js";
-import "./chunk-ZMUBXOHR.js";
+} from "./chunk-GIWAZTIU.js";
+import "./chunk-DGTZJDLR.js";
+import "./chunk-5SLYI4AT.js";
+import "./chunk-B2GNY6H6.js";
+import "./chunk-Z4D5EX5V.js";
+import "./chunk-LKG6XVES.js";
+import "./chunk-YM3EDYCE.js";
+import "./chunk-HDO7VG7D.js";
+import "./chunk-NQZCGLCJ.js";
 export {
   FORMLY_CONFIG,
   FieldArrayType,
